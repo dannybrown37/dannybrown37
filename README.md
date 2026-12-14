@@ -1,8 +1,21 @@
-# Danny Brown
+<picture><source media="(max-width: 600px)" srcset="img/header-narrow.svg"><img src="img/header.svg" alt="Danny Brown: I build whole systems and own them end to end: the data, the security, the tools, the UI." width="100%"></picture>
 
-Software engineer.
+<p><a href="https://tarn.dannybrown.dev"><picture><source media="(max-width: 600px)" srcset="img/flagship-tarn-compact.svg"><img src="img/flagship-tarn.svg" alt="tarn: Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data." width="100%"></picture></a></p>
 
-![Mind map: Find me, Building, Day job, dannybrown.dev](mindmap.svg)
+<p><a href="https://github.com/dannybrown37/deluge-quest"><picture><source media="(max-width: 600px)" srcset="img/card-deluge-quest-compact.svg"><img src="img/card-deluge-quest.svg" alt="deluge.quest: Browser-based tools for the Synthstrom Deluge. All client-side, no server." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/music-shader"><picture><source media="(max-width: 600px)" srcset="img/card-music-shader-compact.svg"><img src="img/card-music-shader.svg" alt="music shader: Drop in a song; GLSL scenes react to its drums, melody, and timbre." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/master-kit"><picture><source media="(max-width: 600px)" srcset="img/card-master-kit-compact.svg"><img src="img/card-master-kit.svg" alt="Master Kit: Learn to master your own songs, keyboard-first, with explainers." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/the-letter-station"><picture><source media="(max-width: 600px)" srcset="img/card-the-letter-station-compact.svg"><img src="img/card-the-letter-station.svg" alt="The Letter Station: Phone-first learning game in plain HTML/JS." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/dannybrown-dev"><picture><source media="(max-width: 600px)" srcset="img/card-dannybrown-dev-compact.svg"><img src="img/card-dannybrown-dev.svg" alt="dannybrown.dev: My portfolio and blog, built with Astro." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/skill-tree"><picture><source media="(max-width: 600px)" srcset="img/card-skill-tree-compact.svg"><img src="img/card-skill-tree.svg" alt="skill-tree: Reusable agentic LLM skills, packaged as one installable plugin." width="49%"></picture></a></p>
 
-**Find me:** [Portfolio](https://dannybrown.dev) · [GitHub](https://github.com/dannybrown37) · [LinkedIn](https://linkedin.com/in/dannybrown37) · [Email](mailto:tinker@dannybrown.dev)
+<p><a href="https://github.com/dannybrown37/git-a-grip"><picture><source media="(max-width: 600px)" srcset="img/tile-git-a-grip-compact.svg"><img src="img/tile-git-a-grip.svg" alt="git-a-grip: A curated collection of pre-commit hooks plus a CLI for global pre-commit management." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/gfunk"><picture><source media="(max-width: 600px)" srcset="img/tile-gfunk-compact.svg"><img src="img/tile-gfunk.svg" alt="gfunk: Nuthin&#x27; but a G-Suite Thang" width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/ccgarden"><picture><source media="(max-width: 600px)" srcset="img/tile-ccgarden-compact.svg"><img src="img/tile-ccgarden.svg" alt="ccgarden: Turns Claude Code session history into a garden: one bed per repo, grown by the work." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/idiom"><picture><source media="(max-width: 600px)" srcset="img/tile-idiom-compact.svg"><img src="img/tile-idiom.svg" alt="idiom: Plain HTML/CSS elements driven by theme tokens, with live themes." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/dotfiles"><picture><source media="(max-width: 600px)" srcset="img/tile-dotfiles-compact.svg"><img src="img/tile-dotfiles.svg" alt="dotfiles: Shell config and global dev tooling. And also the sandbox where most of my projects start." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/gtd"><picture><source media="(max-width: 600px)" srcset="img/tile-gtd-compact.svg"><img src="img/tile-gtd.svg" alt="gtd: Getting Things Done as a TUI, CLI, API, and self-hosted PWA: capture, triage, review." width="49%"></picture></a></p>
 
+<picture><source media="(max-width: 600px)" srcset="img/activity-narrow.svg"><img src="img/activity.svg" alt="Shipped every week for the last 26 weeks" width="100%"></picture>
+
+<p><b>Find me:</b> <a href="https://dannybrown.dev">Portfolio</a> · <a href="https://linkedin.com/in/dannybrown37">LinkedIn</a> · <a href="mailto:tinker@dannybrown.dev">Email</a></p>
