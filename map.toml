@@ -1,0 +1,37 @@
+name = "Danny Brown"
+role = "Staff-level software engineer"
+tagline = "I build whole systems and own them end to end: the data, the security, the tools, the UI."
+privacy = "Private by default: local-first, threat-modelled, security-reviewed."
+owner = "dannybrown37"
+weeks = 26
+
+proof = [
+  ["tarn", "one self-hosted app instead of a dozen paid ones; try the demo"],
+  ["tooling", "CLIs, pre-commit hooks and agent skills that other people install"],
+]
+
+# Cards come from the portfolio's project list; only projects with a public repo get one.
+projects_source = "dannybrown37/dannybrown-dev/main/src/lib/projects.ts"
+
+# One full-width card on top, then big cards in this order; every other project gets a small tile.
+flagship = "tarn"
+featured = ["deluge-quest", "music-shader", "master-kit", "the-letter-station", "dannybrown-dev", "skill-tree"]
+
+# Private repos: names are fine to show, code isn't. Numbers come from the local clone.
+[private.tarn]
+title = "tarn"
+blurb = "Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data."
+url = "https://tarn.dannybrown.dev"
+live = "tarn.dannybrown.dev"
+e2e_dir = "e2e"
+# Only the non-sensitive parts: no health, finance, mail or location.
+replaces = ["notes", "tasks (GTD)", "habits", "reading list", "calendar", "flashcards", "collections", "contacts"]
+# Each backed by merged PRs: #137 (deploy rollback), #80 and #133 (security review), #1-#109 (passes 1-8).
+reliability = ["deploys roll back on failure", "security-reviewed", "8 mobile passes"]
+
+# The portfolio's blurbs are written for the portfolio; these read better out of context.
+[overrides.ccgarden]
+blurb = "Turns Claude Code session history into a garden: one bed per repo, grown by the work."
+
+[overrides.dannybrown-dev]
+blurb = "My portfolio and blog, built with Astro."

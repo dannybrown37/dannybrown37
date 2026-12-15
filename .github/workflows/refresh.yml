@@ -1,0 +1,44 @@
+name: Refresh profile
+
+on:
+  schedule:
+    - cron: "0 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # No local clones or ccstats here, so tarn, runner test counts, the prompt count and the private-repo
+      # PR count keep last run's values. Public PR counts and median merge time refresh from GitHub search.
+      - name: Gather
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: uv run gather.py
+      - name: Build
+        run: uv run build.py
+      - name: Commit if changed
+        run: |
+          git add img data.json README.md
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: weekly profile refresh"
+          git push
