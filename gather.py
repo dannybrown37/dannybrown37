@@ -30,7 +30,6 @@ import shutil
 import statistics
 import subprocess
 import tempfile
-import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -64,24 +63,6 @@ def gh(path: str) -> tuple[int, object]:
         return status, json.loads(body) if body.strip() else None
     except json.JSONDecodeError:
         return status, None
-
-
-def get_json(url: str) -> dict | None:
-    """None on 404 or bad JSON; pypistats rate-limits (429), so that is retried."""
-    for attempt in range(5):
-        try:
-            with urllib.request.urlopen(
-                urllib.request.Request(url, headers={"User-Agent": "profile-gather"}), timeout=30
-            ) as resp:
-                return json.load(resp)
-        except urllib.error.HTTPError as e:
-            if e.code != 429:
-                return None
-            time.sleep(5 * (attempt + 1))
-        except (urllib.error.URLError, json.JSONDecodeError):
-            return None
-    print(f"rate-limited, gave up: {url}")
-    return None
 
 
 def git(repo: Path, *args: str, check: bool = True) -> str:
@@ -338,33 +319,6 @@ def latest_tag(full: str) -> str | None:
     return max(semver, key=lambda t: tuple(int(n) for n in t.lstrip("v").split("."))) if semver else None
 
 
-def downloads(clone: Path, full: str) -> dict | None:
-    """Last month's downloads, only for a package whose registry page links back to this repo."""
-    back = f"github.com/{full}".lower()
-    pyproject = clone / "pyproject.toml"
-    if pyproject.exists():
-        name = tomllib.loads(pyproject.read_text()).get("project", {}).get("name")
-        meta = get_json(f"https://pypi.org/pypi/{name}/json") if name else None
-        urls = [
-            *((meta or {}).get("info", {}).get("project_urls") or {}).values(),
-            (meta or {}).get("info", {}).get("home_page") or "",
-        ]
-        if meta and any(back in (u or "").lower() for u in urls):
-            stats = get_json(f"https://pypistats.org/api/packages/{name}/recent")
-            if stats:
-                return {"registry": "PyPI", "package": name, "last_month": stats["data"]["last_month"]}
-    package = clone / "package.json"
-    if package.exists():
-        pkg = json.loads(package.read_text())
-        repo = pkg.get("repository")
-        repo_url = repo.get("url", "") if isinstance(repo, dict) else repo or ""
-        if not pkg.get("private") and back in repo_url.lower():
-            stats = get_json(f"https://api.npmjs.org/downloads/point/last-month/{pkg['name']}")
-            if stats and "downloads" in stats:
-                return {"registry": "npm", "package": pkg["name"], "last_month": stats["downloads"]}
-    return None
-
-
 Reader = Callable[[str], str | None]
 
 
@@ -562,7 +516,6 @@ def private_card(owner: str, repo: str, spec: dict, previous: dict | None) -> di
         "quality": quality(f"{owner}/{repo}", ref_reader(clone, ref), (previous or {}).get("quality"), dirs),
         "ci": ci_passing(f"{owner}/{repo}", ref.removeprefix("origin/")),
         "release": None,
-        "downloads": None,
     }
 
 
@@ -608,7 +561,6 @@ def main() -> None:
                     "quality": quality(full, clone_reader(clone), (before.get(repo) or {}).get("quality")),
                     "ci": ci_passing(full, branch),
                     "release": latest_tag(full),
-                    "downloads": downloads(clone, full),
                     "plugin": plugin(clone, repo, (before.get(repo) or {}).get("plugin")),
                 }
             )

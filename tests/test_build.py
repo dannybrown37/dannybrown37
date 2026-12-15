@@ -17,7 +17,6 @@ def project(**kw: object) -> dict:
         "e2e": None,
         "live": None,
         "lighthouse": None,
-        "downloads": None,
         "ci": True,
         "release": None,
         "coverage": None,
@@ -44,24 +43,15 @@ def test_band_uses_lighthouse_thresholds(score: int, expected: str) -> None:
     assert band(score) == expected
 
 
-def test_header_stats_measure_quality_and_adoption() -> None:
+def test_header_stats_measure_quality() -> None:
     data = {
         "projects": [
             project(tests=100, e2e=20, live="a.dev", lighthouse=lh(98), quality=q(True, 0, 3), coverage=91.0),
             project(tests=5, live="b.dev", lighthouse=lh(99, 94), quality=q(False, 0, 1), coverage=84.9),
             project(tests=6, live="c.dev", lighthouse=lh(99, bp=None), quality=q(True, None, 0)),
-            project(
-                tests=1000,
-                downloads={"registry": "PyPI", "package": "x", "last_month": 800},
-                quality=q(True, 0, 2),
-                coverage=85.0,
-            ),
-            project(tests=1, downloads={"registry": "PyPI", "package": "y", "last_month": 503}),
-            project(
-                tests=0,
-                languages={"Shell": 10},
-                downloads={"registry": "npm", "package": "z", "last_month": 9999},
-            ),
+            project(tests=1000, quality=q(True, 0, 2), coverage=85.0),
+            project(tests=1),
+            project(tests=0, languages={"Shell": 10}),
         ],
     }
     assert header_stats(data) == [
@@ -70,7 +60,6 @@ def test_header_stats_measure_quality_and_adoption() -> None:
         Fact("0", "OPEN SECURITY ALERTS ACROSS 3 REPOS"),
         Fact("3/5", "REPOS WITH STRICT TYPES"),
         Fact("2", "REPOS AT 85%+ LINE COVERAGE"),
-        Fact("1,303", "PYPI DOWNLOADS A MONTH"),
     ]
 
 
@@ -108,7 +97,7 @@ def test_facts_lighthouse_without_best_practices_is_two_rings() -> None:
         (project(live="a.dev", lighthouse=lh(99), release="v1.0.0"), ["LIGHTHOUSE", "TESTS"]),
         (
             project(downloads={"registry": "PyPI", "package": "x", "last_month": 5}, release="v1.0.0"),
-            ["PYPI DOWNLOADS / MO", "LATEST RELEASE", "TESTS"],
+            ["LATEST RELEASE", "TESTS"],
         ),
         (project(release="v0.1.0"), ["LATEST RELEASE", "TESTS"]),
         (project(), ["TESTS"]),

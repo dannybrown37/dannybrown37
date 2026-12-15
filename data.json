@@ -27,7 +27,6 @@
       },
       "ci": null,
       "release": null,
-      "downloads": null,
       "lighthouse": {
         "performance": 98,
         "accessibility": 94,
@@ -62,7 +61,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "lighthouse": {
         "performance": 100,
         "accessibility": 100,
@@ -99,7 +97,6 @@
       },
       "ci": true,
       "release": "v0.3.1",
-      "downloads": null,
       "plugin": null,
       "lighthouse": {
         "performance": 100,
@@ -134,7 +131,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "plugin": null,
       "lighthouse": {
         "performance": 98,
@@ -168,7 +164,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "plugin": null,
       "lighthouse": {
         "performance": 100,
@@ -198,11 +193,6 @@
       },
       "ci": true,
       "release": "v0.17.1",
-      "downloads": {
-        "registry": "PyPI",
-        "package": "git-a-grip",
-        "last_month": 821
-      },
       "plugin": null,
       "lighthouse": null
     },
@@ -231,7 +221,6 @@
       },
       "ci": true,
       "release": "v0.2.1",
-      "downloads": null,
       "plugin": {
         "skills": 36,
         "eval_cases": 90,
@@ -259,13 +248,12 @@
         "Just": 484
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "alerts": null,
         "deps": 7
       },
       "ci": true,
       "release": "v0.1.0",
-      "downloads": null,
       "plugin": null,
       "lighthouse": null
     },
@@ -290,11 +278,6 @@
       },
       "ci": true,
       "release": "v0.7.10",
-      "downloads": {
-        "registry": "PyPI",
-        "package": "ccgarden",
-        "last_month": 351
-      },
       "plugin": null,
       "lighthouse": null
     },
@@ -323,7 +306,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "plugin": null,
       "lighthouse": {
         "performance": 100,
@@ -355,7 +337,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "plugin": null,
       "lighthouse": {
         "performance": 97,
@@ -391,7 +372,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "plugin": null,
       "lighthouse": null
     },
@@ -419,7 +399,6 @@
       },
       "ci": true,
       "release": null,
-      "downloads": null,
       "plugin": null,
       "lighthouse": {
         "performance": 100,
@@ -453,11 +432,6 @@
       },
       "ci": true,
       "release": "v0.13.5",
-      "downloads": {
-        "registry": "PyPI",
-        "package": "gtd-tui",
-        "last_month": 124
-      },
       "plugin": null,
       "lighthouse": null
     }

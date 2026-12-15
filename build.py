@@ -272,14 +272,12 @@ def header_stats(data: dict) -> list[Fact]:
     typed = [p for p in projects if TYPED & set(p.get("languages") or {})]
     strict = sum(bool((p.get("quality") or {}).get("strict")) for p in typed)
     covered = sum((p.get("coverage") or 0) >= COVERAGE_BAR for p in projects)
-    pypi = sum(p["downloads"]["last_month"] for p in projects if (p.get("downloads") or {}).get("registry") == "PyPI")
     found = [
         Fact(f"{tests:,}", "TESTS ACROSS ALL REPOS"),
         scored and Fact(f"{top}/{len(scored)}", "LIVE SITES WITH ALL 3 LIGHTHOUSE SCORES 95+"),
         alerts and not any(alerts) and Fact("0", f"OPEN SECURITY ALERTS ACROSS {len(alerts)} REPOS"),
         typed and Fact(f"{strict}/{len(typed)}", "REPOS WITH STRICT TYPES"),
         covered and Fact(str(covered), f"REPOS AT {COVERAGE_BAR}%+ LINE COVERAGE"),
-        pypi and Fact(f"{pypi:,}", "PYPI DOWNLOADS A MONTH"),
     ]
     return [f for f in found if f]
 
@@ -334,15 +332,14 @@ def rings(lh: dict) -> Fact:
 
 
 def facts(p: dict) -> list[Fact]:
-    """The big numbers for a card: Lighthouse for live sites, adoption for tools, then tests."""
+    """The big numbers for a card: Lighthouse for live sites, release and plugin stats for tools, then tests.
+    No download counts: registry stats are mostly bots and mirrors, so they prove nothing."""
     lh = p.get("lighthouse")
-    dl = p.get("downloads")
     tests = p.get("tests") and Fact(f"{p['tests']:,}", "TESTS")
     if p.get("live") and lh:
         found = [rings(lh), tests]
     else:
         found = [
-            dl and Fact(f"{dl['last_month']:,}", f"{dl['registry'].upper()} DOWNLOADS / MO"),
             p.get("release") and Fact(p["release"], "LATEST RELEASE"),
             *plugin_facts(p.get("plugin")),
             tests,
