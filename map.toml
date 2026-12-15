@@ -3,7 +3,6 @@ role = "Staff-level software engineer"
 tagline = "I build whole systems and own them end to end: the data, the security, the tools, the UI."
 privacy = "Private by default: local-first, threat-modelled, security-reviewed."
 owner = "dannybrown37"
-weeks = 26
 
 proof = [
   ["tarn", "one self-hosted app instead of a dozen paid ones; try the demo"],
@@ -13,9 +12,8 @@ proof = [
 # Cards come from the portfolio's project list; only projects with a public repo get one.
 projects_source = "dannybrown37/dannybrown-dev/main/src/lib/projects.ts"
 
-# One full-width card on top, then big cards in this order; every other project gets a small tile.
+# One full-width card on top; the rest are grouped into live sites and tools, in the portfolio's order.
 flagship = "tarn"
-featured = ["deluge-quest", "music-shader", "master-kit", "the-letter-station", "dannybrown-dev", "skill-tree"]
 
 # Private repos: names are fine to show, code isn't. Numbers come from the local clone.
 [private.tarn]
@@ -23,11 +21,25 @@ title = "tarn"
 blurb = "Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data."
 url = "https://tarn.dannybrown.dev"
 live = "tarn.dannybrown.dev"
+demo = true
 e2e_dir = "e2e"
-# Only the non-sensitive parts: no health, finance, mail or location.
-replaces = ["notes", "tasks (GTD)", "habits", "reading list", "calendar", "flashcards", "collections", "contacts"]
+# Every kind of app it replaces, private ones included: categories only, never their data.
+# Each is a real route/view in tarn (server/routes, web/src/views).
+replaces = [
+  "notes", "tasks (GTD)", "habits", "reading list", "calendar", "flashcards", "collections", "contacts",
+  "budgeting", "health", "mail", "trips", "RSS reader", "music", "wallpapers", "memes", "home dashboard",
+  "brag doc", "note publishing", "note graph", "MTG cube manager", "home-screen widget",
+]
 # Each backed by merged PRs: #137 (deploy rollback), #80 and #133 (security review), #1-#109 (passes 1-8).
 reliability = ["deploys roll back on failure", "security-reviewed", "8 mobile passes"]
+
+[private.hamilhamilhamil]
+title = "hamilhamilhamil"
+blurb = "TKTS price-history tracker: a Python scraper logs the discount board daily; a Next.js app charts it."
+url = "https://hamilhamilhamil.com"
+live = "hamilhamilhamil.com"
+# Scraper (pytest, mypy) and app (vitest, tsc) live side by side.
+code_dirs = ["scraper", "web"]
 
 # The portfolio's blurbs are written for the portfolio; these read better out of context.
 [overrides.ccgarden]
@@ -35,3 +47,12 @@ blurb = "Turns Claude Code session history into a garden: one bed per repo, grow
 
 [overrides.dannybrown-dev]
 blurb = "My portfolio and blog, built with Astro."
+
+# Its own Claude Code plugin marketplace (not Anthropic's): this is the command that adds it.
+[overrides.skill-tree]
+install = "/plugin marketplace add dannybrown37/skill-tree"
+
+# Moving to letters.dannybrown.dev (PR pending). Display only: Lighthouse keeps scoring the
+# portfolio's URL until projects.ts points here; drop this once it does.
+[overrides.the-letter-station]
+live = "letters.dannybrown.dev"
