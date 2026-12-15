@@ -22,7 +22,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # No local clones or ccstats here, so tarn, runner test counts and the prompt count keep last run's values.
+      # No local clones or ccstats here, so tarn, runner test counts, the prompt count and the private-repo
+      # PR count keep last run's values. Public PR counts and median merge time refresh from GitHub search.
       - name: Gather
         env:
           GH_TOKEN: ${{ github.token }}

@@ -12,7 +12,8 @@ Some numbers need a local clone under PROJECTS_DIR (default ~/projects), and CI 
 - private projects listed in map.toml come only from their clone.
 Without a clone the last run's values are kept; a test count with no previous value falls back to
 counting test definitions in the source. The prompt count comes from ccgarden's ccstats.db
-(CCSTATS_DB) and is kept from the last run when the db isn't there.
+(CCSTATS_DB) and is kept from the last run when the db isn't there. Merged PRs in public repos come
+from GitHub search; the private-repo count needs my gh login, so CI keeps the last one.
 
     uv run gather.py                    # everything, including Lighthouse (about 10 minutes)
     uv run gather.py --no-lighthouse    # keep the previous Lighthouse scores
@@ -433,8 +434,64 @@ def private_card(repo: str, spec: dict, weeks: int, previous: dict | None) -> di
         "shipped_from": "merge to main",
         "release": None,
         "downloads": None,
+        "prs_merged": repo_prs_merged(clone),
         "weekly": local_weekly(clone, ref, weeks),
     }
+
+
+def pr_stats(prs: list[dict]) -> dict:
+    """How many PRs, and the median hours from open to merge. A merged PR's closedAt is its merge time."""
+    hours = [
+        (dt.datetime.fromisoformat(p["closedAt"]) - dt.datetime.fromisoformat(p["createdAt"])).total_seconds() / 3600
+        for p in prs
+    ]
+    return {"count": len(prs), "median_hours": statistics.median(hours) if hours else None}
+
+
+def merged_prs(owner: str, since: str, visibility: str) -> list[dict]:
+    out = subprocess.run(
+        [
+            "gh",
+            "search",
+            "prs",
+            "--author",
+            owner,
+            "--merged",
+            "--merged-at",
+            f">={since}",
+            "--visibility",
+            visibility,
+            "-L",
+            "1000",
+            "--json",
+            "createdAt,closedAt",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(out.stdout)
+
+
+def pr_totals(owner: str, since: str, local: bool, previous: dict | None) -> dict:
+    """My merged PRs since the window opened. CI's token can't see private repos, so that count needs my machine."""
+    public = pr_stats(merged_prs(owner, since, "public"))
+    if local:
+        private = pr_stats(merged_prs(owner, since, "private"))["count"]
+    else:
+        private = (previous or {}).get("private", 0)
+    return {"since": since, "public": public["count"], "private": private, "median_merge_hours": public["median_hours"]}
+
+
+def repo_prs_merged(clone: Path) -> int:
+    out = subprocess.run(
+        ["gh", "pr", "list", "--state", "merged", "-L", "5000", "--json", "number"],
+        cwd=clone,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return len(json.loads(out.stdout))
 
 
 def prompts(previous: dict | None) -> dict:
@@ -503,10 +560,13 @@ def main() -> None:
         else:
             card["lighthouse"] = lighthouse(f"https://{card['live']}")
             print(f"lighthouse {card['live']}: {card['lighthouse']}")
+    week_start = week_starts(today(), weeks)[0].isoformat()
+    local = any((PROJECTS / repo / ".git").exists() for repo in cfg.get("private", {}))
     out = {
         "built": today().isoformat(),
-        "week_start": week_starts(today(), weeks)[0].isoformat(),
+        "week_start": week_start,
         "projects": cards,
+        "prs": pr_totals(cfg["owner"], week_start, local, previous.get("prs")),
         "claude": prompts(previous.get("claude")),
     }
     out_path.write_text(json.dumps(out, indent=2) + "\n")

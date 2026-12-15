@@ -33,9 +33,5 @@ reliability = ["deploys roll back on failure", "security-reviewed", "8 mobile pa
 [overrides.ccgarden]
 blurb = "Turns Claude Code session history into a garden: one bed per repo, grown by the work."
 
-# Its Lighthouse performance (57) is real, but the card leads with stronger proof.
-[overrides.music-shader]
-hide = ["lighthouse"]
-
 [overrides.dannybrown-dev]
 blurb = "My portfolio and blog, built with Astro."

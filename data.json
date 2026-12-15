@@ -1,10 +1,10 @@
 {
-  "built": "2026-12-14",
+  "built": "2026-12-15",
   "week_start": "2026-06-21",
   "projects": [
     {
-      "tests": 11315,
-      "e2e": 600,
+      "tests": 11890,
+      "e2e": 638,
       "tests_from": "runner",
       "repo": "tarn",
       "title": "tarn",
@@ -13,8 +13,8 @@
       "live": "tarn.dannybrown.dev",
       "private": true,
       "languages": {
-        "TypeScript": 7039861,
-        "CSS": 343655,
+        "TypeScript": 7136898,
+        "CSS": 345990,
         "Shell": 47263,
         "HCL": 19937,
         "JavaScript": 10119,
@@ -22,10 +22,11 @@
       },
       "coverage": null,
       "ci": null,
-      "shipped": "2026-12-13",
+      "shipped": "2026-12-14",
       "shipped_from": "merge to main",
       "release": null,
       "downloads": null,
+      "prs_merged": 137,
       "weekly": [
         0,
         0,
@@ -52,7 +53,7 @@
         73,
         61,
         67,
-        7
+        9
       ],
       "lighthouse": {
         "performance": 98,
@@ -132,16 +133,16 @@
       "live": "shader.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 534714,
+        "TypeScript": 541859,
         "GLSL": 110109,
         "CSS": 15169,
         "HTML": 4865,
-        "Just": 1871,
+        "Just": 2221,
         "JavaScript": 480
       },
       "coverage": null,
       "ci": true,
-      "shipped": "2026-11-22",
+      "shipped": "2026-12-14",
       "shipped_from": "merged PR",
       "release": null,
       "downloads": null,
@@ -171,10 +172,10 @@
         1,
         0,
         0,
-        0
+        2
       ],
       "lighthouse": {
-        "performance": 57,
+        "performance": 96,
         "accessibility": 100,
         "runs": 3
       }
@@ -726,6 +727,12 @@
       "lighthouse": null
     }
   ],
+  "prs": {
+    "since": "2026-06-21",
+    "public": 228,
+    "private": 146,
+    "median_merge_hours": 0.026805555555555555
+  },
   "claude": {
     "first": "2026-07-26",
     "prompts": 8572

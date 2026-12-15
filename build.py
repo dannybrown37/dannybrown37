@@ -51,7 +51,11 @@ THEME = """
 .acc{fill:#0f766e}.a0{stop-color:#0d9488}.a1{stop-color:#4f46e5}.chip{fill:#1f232806;stroke:#1f23283a}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 """
-GROW = f".grow{{transform-box:fill-box;transform-origin:bottom;animation:grow .55s {EASE} backwards}}@keyframes grow{{from{{transform:scaleY(0)}}}}"
+# Bars light up left to right from a dim, shorter start; the first frame still shows every week.
+GROW = (
+    f".grow{{transform-box:fill-box;transform-origin:bottom;animation:grow .9s {EASE} backwards}}"
+    "@keyframes grow{from{opacity:.5;transform:scaleY(.6)}}"
+)
 
 
 class Font:
@@ -233,7 +237,76 @@ def status(k: Kit, p: dict, x: float, y: float, size: float, max_w: float, ancho
 class Fact:
     value: str
     label: str
-    good: bool = False
+    kind: str = "text"
+    scores: tuple[tuple[int, str], ...] = ()
+
+
+def band(score: int) -> str:
+    """Lighthouse's own colour bands."""
+    return "good" if score >= 90 else "avg" if score >= 50 else "bad"
+
+
+# Lighthouse's gauge colours; the light theme uses its darker text shades so numbers stay readable.
+SIGNAL = """
+.good{--c:#0cce6b}.avg{--c:#ffa400}.bad{--c:#ff4e42}
+.num,.gauge{fill:var(--c)}.gauge{opacity:.13}
+.arc{fill:none;stroke:var(--c);stroke-linecap:round;animation:lit 1.1s ease-out backwards}@keyframes lit{from{opacity:.5}}
+.ok{fill:#3fb950}.halo{fill:#3fb950;opacity:0;transform-box:fill-box;transform-origin:center;
+animation:halo 2.6s ease-out 1s infinite}@keyframes halo{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(2.8)}}
+@media (prefers-color-scheme:light){.good{--c:#0a8a3a}.avg{--c:#c05600}.bad{--c:#cc0000}.ok,.halo{fill:#1a7f37}}
+"""
+
+
+def merge_phrase(hours: float) -> str:
+    days = int(hours // 24)
+    return "same day" if days == 0 else "1 day" if days == 1 else f"{days} days"
+
+
+def header_stats(data: dict) -> list[Fact]:
+    """The page's biggest numbers, each summed or counted from data.json; a stat with no data is left out."""
+    projects = data["projects"]
+    weeks = len(projects[0]["weekly"])
+    tests = sum((p.get("tests") or 0) + (p.get("e2e") or 0) for p in projects)
+    scored = [p["lighthouse"]["performance"] for p in projects if p.get("live") and p.get("lighthouse")]
+    pypi = sum(p["downloads"]["last_month"] for p in projects if (p.get("downloads") or {}).get("registry") == "PyPI")
+    prs = data.get("prs")
+    claude = data.get("claude")
+    found = [
+        Fact(f"{tests:,}", "TESTS ACROSS ALL REPOS"),
+        prs and Fact(f"{prs['public'] + prs['private']:,}", f"PRS MERGED IN {weeks} WEEKS"),
+        scored and Fact(f"{sum(s >= 95 for s in scored)}/{len(scored)}", "LIVE SITES AT LIGHTHOUSE PERF 95+"),
+        pypi and Fact(f"{pypi:,}", "PYPI DOWNLOADS A MONTH"),
+        claude
+        and Fact(
+            f"{claude['prompts']:,}",
+            f"CLAUDE CODE PROMPTS SINCE {month_year(dt.date.fromisoformat(claude['first'])).upper()}",
+        ),
+    ]
+    return [f for f in found if f]
+
+
+def ring(k: Kit, score: int, cx: float, cy: float, r: float, stroke: float, delay: float = 0) -> str:
+    """A Lighthouse gauge: tinted disc, arc for the score from 12 o'clock, number in the middle."""
+    cls = band(score)
+    circ = 2 * 3.14159265 * r
+    return (
+        f'<circle class="{cls} gauge" cx="{cx:.1f}" cy="{cy:.1f}" r="{r + stroke / 2:.1f}"/>'
+        f'<circle class="{cls} arc" cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" stroke-width="{stroke:.1f}" '
+        f'stroke-dasharray="{circ * score / 100:.2f} {circ:.2f}" transform="rotate(-90 {cx:.1f} {cy:.1f})" '
+        f'style="animation-delay:{delay:.2f}s"/>'
+        + t(k.semi, str(score), r * (0.78 if score == 100 else 0.92), cx, cy, f"{cls} num", -0.4, "middle")
+    )
+
+
+def ci_dot(k: Kit, x: float, y: float, size: float) -> tuple[str, float]:
+    """Green dot with a slow pulse, then CI. Returns the markup and its width."""
+    r = size * 0.36
+    body = (
+        f'<circle class="halo" cx="{x + r:.1f}" cy="{y:.1f}" r="{r:.1f}"/>'
+        f'<circle class="ok" cx="{x + r:.1f}" cy="{y:.1f}" r="{r:.1f}"/>'
+        + t(k.mono, "CI", size, x + r * 2 + size * 0.5, y, "ink", 1.2)
+    )
+    return body, r * 2 + size * 0.5 + k.mono.width("CI", size, 1.2)
 
 
 def facts(p: dict, limit: int = 3) -> list[Fact]:
@@ -241,11 +314,17 @@ def facts(p: dict, limit: int = 3) -> list[Fact]:
     lh = p.get("lighthouse")
     dl = p.get("downloads")
     found = {
-        "lighthouse": lh and Fact(f"{lh['performance']} · {lh['accessibility']}", "LIGHTHOUSE PERF · A11Y"),
+        "lighthouse": lh
+        and Fact(
+            f"{lh['performance']} · {lh['accessibility']}",
+            "LIGHTHOUSE",
+            kind="rings",
+            scores=((lh["performance"], "PERF"), (lh["accessibility"], "A11Y")),
+        ),
         "downloads": dl and Fact(f"{dl['last_month']:,}", f"{dl['registry'].upper()} DOWNLOADS / MO"),
         "release": p.get("release") and Fact(p["release"], "LATEST RELEASE"),
         "tests": p.get("tests") and Fact(f"{p['tests']:,}", "TESTS"),
-        "ci": p.get("ci") and Fact("passing", "CI", good=True),
+        "ci": p.get("ci") and Fact("passing", "CI", kind="ci"),
         "coverage": p.get("coverage") is not None and Fact(f"{p['coverage']:.0f}%", "LINE COVERAGE"),
     }
     if p.get("live"):
@@ -267,15 +346,29 @@ def shipped(p: dict, today: dt.date) -> str:
 
 def fact_columns(k: Kit, items: list[Fact], x: float, y: float, w: float, size: float, label_size: float) -> str:
     """Big value over a small label; each column as wide as its content, dropping facts that don't fit."""
-    widths = [max(k.semi.width(f.value, size, -0.3), k.mono.width(f.label, label_size, 1.1)) for f in items]
+    r = size * 0.72
+    label_y = y + size * 0.62 + 10
+
+    def draw(f: Fact, cx: float) -> tuple[str, float]:
+        if f.kind == "ci":
+            return ci_dot(k, cx, y, label_size + 2)
+        if f.kind == "rings":
+            parts, gx = [], cx
+            for i, (score, name) in enumerate(f.scores):
+                parts.append(ring(k, score, gx + r, y - 2, r, size * 0.14, 0.3 + i * 0.15))
+                parts.append(t(k.mono, name, label_size, gx + r, label_y + 4, "mute", 1.1, "middle"))
+                gx += r * 2 + size * 0.6
+            return "".join(parts), gx - cx - size * 0.6
+        body = t(k.semi, f.value, size, cx, y, "ink", -0.3) + t(k.mono, f.label, label_size, cx, label_y, "mute", 1.1)
+        return body, max(k.semi.width(f.value, size, -0.3), k.mono.width(f.label, label_size, 1.1))
+
+    drawn = [draw(f, 0) for f in items]
     gap = size * 1.4
-    while len(items) > 1 and sum(widths) + gap * (len(items) - 1) > w:
-        items, widths = items[:-1], widths[:-1]
-    out = []
-    cx = x
-    for f, fw in zip(items, widths):
-        out.append(t(k.semi, f.value, size, cx, y, "acc" if f.good else "ink", -0.3))
-        out.append(t(k.mono, f.label, label_size, cx, y + size * 0.62 + 10, "mute", 1.1))
+    while len(drawn) > 1 and sum(dw for _, dw in drawn) + gap * (len(drawn) - 1) > w:
+        items, drawn = items[:-1], drawn[:-1]
+    out, cx = [], x
+    for f, (_, fw) in zip(items, drawn):
+        out.append(draw(f, cx)[0])
         cx += fw + gap
     return "".join(out)
 
@@ -284,10 +377,59 @@ def fact_rows(k: Kit, items: list[Fact], x: float, y: float, size: float, step: 
     """One fact per line, value then label, for narrow cards."""
     out = []
     for f in items:
-        vw = k.semi.width(f.value, size + 2, -0.2)
-        out.append(t(k.semi, f.value, size + 2, x, y, "acc" if f.good else "ink", -0.2))
-        out.append(t(k.mono, f.label, size - 1, x + vw + 8, y, "mute", 0.8))
+        if f.kind == "ci":
+            out.append(ci_dot(k, x, y, size - 1)[0])
+        elif f.kind == "rings":
+            r, gx = size, x
+            for i, (score, name) in enumerate(f.scores):
+                out.append(ring(k, score, gx + r, y + 2, r, 2.8, 0.3 + i * 0.15))
+                gx += r * 2 + 8
+                out.append(t(k.mono, name, size - 1, gx, y + 2, "mute", 0.8))
+                gx += k.mono.width(name, size - 1, 0.8) + 18
+            y += 10
+        else:
+            vw = k.semi.width(f.value, size + 2, -0.2)
+            out.append(t(k.semi, f.value, size + 2, x, y, "ink", -0.2))
+            out.append(t(k.mono, f.label, size - 1, x + vw + 8, y, "mute", 0.8))
         y += step
+    return "".join(out)
+
+
+def fact_line(k: Kit, items: list[Fact], x: float, y: float, size: float, max_w: float) -> str:
+    """Facts as one line of small caps for tiles: Lighthouse numbers in their band colour, CI as a dot."""
+    track = 1.1
+    sep = " · "
+
+    def runs(f: Fact) -> list[tuple[str, str]]:
+        if f.kind == "rings":
+            out = [("LIGHTHOUSE", "ink")]
+            for score, name in f.scores:
+                out += [(f" {name} ", "ink"), (str(score), f"{band(score)} num")]
+            return out
+        return [(f"{f.value} {f.label}", "ink")]
+
+    def width(f: Fact) -> float:
+        if f.kind == "ci":
+            return ci_dot(k, 0, 0, size)[1]
+        return k.mono.width("".join(s for s, _ in runs(f)), size, track)
+
+    sep_w = k.mono.width(sep, size, track)
+    while len(items) > 1 and sum(map(width, items)) + sep_w * (len(items) - 1) > max_w:
+        items = items[:-1]
+    out, cx = [], x
+    for i, f in enumerate(items):
+        if i:
+            out.append(t(k.mono, sep, size, cx, y, "mute", track))
+            cx += sep_w + track
+        if f.kind == "ci":
+            out.append(ci_dot(k, cx, y, size)[0])
+        else:
+            for s, cls in runs(f):
+                out.append(t(k.mono, s, size, cx, y, cls, track))
+                cx += k.mono.width(s, size, track) + track
+            cx -= track
+            continue
+        cx += width(f)
     return "".join(out)
 
 
@@ -324,13 +466,16 @@ def featured(k: Kit, p: dict, today: dt.date, compact: bool = False) -> str:
         h,
         f"{p['title']}: {p['blurb']} " + ", ".join(f"{f.label.lower()} {f.value}" for f in items),
         "".join(b),
-        lang_css({n for n, _ in split}),
+        lang_css({n for n, _ in split}) + SIGNAL,
     )
 
 
 def flagship(k: Kit, p: dict, today: dt.date, spec: dict, compact: bool = False) -> str:
     """Full width: the project the page leads with, what it replaces, and how it's kept honest."""
-    items = [Fact(f"{p['tests']:,}", "UNIT TESTS"), Fact(f"{p['e2e']:,}", "E2E TESTS")]
+    items = [Fact(str(len(spec.get("replaces", []))), "APPS REPLACED")]
+    if p.get("prs_merged"):
+        items.append(Fact(f"{p['prs_merged']:,}", "PRS MERGED"))
+    items += [Fact(f"{p['tests']:,}", "UNIT TESTS"), Fact(f"{p['e2e']:,}", "E2E TESTS")]
     if p.get("coverage") is not None:
         items.append(Fact(f"{p['coverage']:.0f}%", "LINE COVERAGE"))
     replaces = " · ".join(spec.get("replaces", []))
@@ -355,8 +500,10 @@ def flagship(k: Kit, p: dict, today: dt.date, spec: dict, compact: bool = False)
         y += 6
         b.append(lang_bar(split, pad, y, inner, 6))
         b.append(lang_labels(k, split, pad, y + 26, 14, inner))
-        b.append(fact_columns(k, items, pad, y + 74, inner, 32, 13))
-        y += 132
+        y += 74
+        for i, f in enumerate(items):
+            b.append(fact_columns(k, [f], pad + (i % 2) * inner / 2, y + (i // 2) * 76, inner / 2, 32, 13))
+        y += (len(items) + 1) // 2 * 76 + 4
         lines: list[str] = []
         for item in (r.upper() for r in spec.get("reliability", [])):
             joined = f"{lines[-1]} · {item}" if lines else item
@@ -382,7 +529,7 @@ def flagship(k: Kit, p: dict, today: dt.date, spec: dict, compact: bool = False)
         b.append(t(k.mono, "REPLACES", 12, pad, y, "acc", 1.6))
         b.append(t(k.sans, wrap(k.sans, replaces, 17, inner - 110, 1)[0], 17, pad + 110, y, "ink"))
         y += 40
-        left = 440.0
+        left = 330.0
         b.append(lang_bar(split, pad, y, left, 6))
         b.append(lang_labels(k, split, pad, y + 24, 12, left))
         b.append(fact_columns(k, items, pad + left + 64, y + 8, inner - left - 64, 32, 11))
@@ -391,14 +538,18 @@ def flagship(k: Kit, p: dict, today: dt.date, spec: dict, compact: bool = False)
         b.append(t(k.mono, reliability.upper(), 11.5, pad, y + 2, "mute", 1.2))
         b.append(t(k.mono, shipped(p, today), 11.5, w - pad, y + 2, "mute", 1.2, "end"))
         h = y + 2 + pad
-    label = f"{p['title']}: {p['blurb']} Replaces {replaces}. {p['tests']} unit tests, {p['e2e']} e2e tests. {reliability}. Live demo at {p['live']}."
+    label = (
+        f"{p['title']}: {p['blurb']} Replaces {replaces}. "
+        + ", ".join(f"{f.value} {f.label.lower()}" for f in items)
+        + f". {reliability}. Live demo at {p['live']}."
+    )
     return svg(w, h, label, "".join(b), lang_css({n for n, _ in split}))
 
 
 def tile(k: Kit, p: dict, today: dt.date, compact: bool = False) -> str:
     """Small, still card for projects that aren't featured: facts as one line of text."""
     items = facts(p)
-    line = " · ".join(f"{f.value} {f.label}" if f.label != "CI" else "CI PASSING" for f in items)
+    line = " · ".join("CI passing" if f.kind == "ci" else f"{f.label} {f.value}" for f in items)
     b = []
     if compact:
         w, pad = 300.0, 20.0
@@ -421,16 +572,34 @@ def tile(k: Kit, p: dict, today: dt.date, compact: bool = False) -> str:
         b.append(lang_bar(split, pad, pad + 62, inner, 4))
         ship = shipped(p, today)
         ship_w = k.mono.width(ship, 10.5, 1.1)
-        parts = line.split(" · ")
-        while len(parts) > 1 and k.mono.width(" · ".join(parts), 10.5, 1.1) > inner - ship_w - 20:
-            parts.pop()
-        b.append(t(k.mono, " · ".join(parts), 10.5, pad, h - pad + 2, "ink", 1.1))
+        b.append(fact_line(k, items, pad, h - pad + 2, 10.5, inner - ship_w - 20))
         b.append(t(k.mono, ship, 10.5, w - pad, h - pad + 2, "mute", 1.1, "end"))
-    return svg(w, h, f"{p['title']}: {p['blurb']} {line.lower()}", "".join(b), lang_css({n for n, _ in split}))
+    return svg(w, h, f"{p['title']}: {p['blurb']} {line.lower()}", "".join(b), lang_css({n for n, _ in split}) + SIGNAL)
 
 
-def header(k: Kit, cfg: dict, narrow: bool = False) -> str:
-    """Name, what I build, rows of proof and the privacy line. The accent rule draws in once."""
+def stat_grid(
+    k: Kit, stats: list[Fact], x: float, y: float, w: float, cols: int, size: float, label: float
+) -> tuple[str, float]:
+    """Big gradient numbers over wrapped labels; each lights up in turn. Returns the markup and the y below it."""
+    col_w = w / cols
+    row_h = size + 18 + label * 3.2
+    out = []
+    for i, f in enumerate(stats):
+        cx, cy = x + (i % cols) * col_w, y + (i // cols) * row_h
+        lines = wrap(k.mono, f.label, label, col_w - 18, 2, 1.1)
+        out.append(
+            f'<g class="lit" fill="url(#hs)" style="animation-delay:{0.35 + i * 0.12:.2f}s">'
+            + t(k.semi, f.value, size, cx - 2, cy, "stat", -1)
+            + "</g>"
+        )
+        for j, line in enumerate(lines):
+            out.append(t(k.mono, line, label, cx, cy + size * 0.5 + 14 + j * label * 1.5, "mute", 1.1))
+    rows = (len(stats) + cols - 1) // cols
+    return "".join(out), y + rows * row_h - size * 0.5
+
+
+def header(k: Kit, cfg: dict, data: dict, narrow: bool = False) -> str:
+    """Name, what I build, the headline numbers, rows of proof and the privacy line."""
     w, pad = (600.0, 36.0) if narrow else (1060.0, 52.0)
     name_size, line_size = (68.0, 26.0) if narrow else (72.0, 24.0)
     inner = w - pad * 2
@@ -443,43 +612,51 @@ def header(k: Kit, cfg: dict, narrow: bool = False) -> str:
     )
     lh = line_size * 1.35
     y = ry + 36
-    tag = []
     for line in wrap(k.sans, cfg["tagline"], line_size, inner):
-        tag.append(t(k.sans, line, line_size, pad, y, "ink"))
+        b.append(t(k.sans, line, line_size, pad, y, "ink"))
         y += lh
-    b.append(f'<g class="rise">{"".join(tag)}</g>')
-    y += 14 if narrow else 8
+    stats = header_stats(data)
+    grid, y = (
+        stat_grid(k, stats, pad, y + 40, inner, 2, 46, 13)
+        if narrow
+        else stat_grid(k, stats, pad, y + 34, inner, len(stats), 40, 10.5)
+    )
+    b.append(grid)
+    b.append(f'<rect class="faint" x="{pad:.0f}" y="{y:.0f}" width="{inner:.0f}" height="1"/>')
+    y += 32
     size, label_w = (19.0, 0.0) if narrow else (17.0, 104.0)
-    for i, (label, text) in enumerate(cfg["proof"]):
-        row = [t(k.mono, label.upper(), 13, pad, y, "acc", 1.6)]
+    for label, text in cfg["proof"]:
+        b.append(t(k.mono, label.upper(), 13, pad, y, "acc", 1.6))
         if narrow:
             y += 28
         for line in wrap(k.sans, text, size, inner - label_w):
-            row.append(t(k.sans, line, size, pad + label_w, y, "mute"))
+            b.append(t(k.sans, line, size, pad + label_w, y, "mute"))
             y += size * 1.45
         y += 12 if narrow else 6
-        b.append(f'<g class="rise" style="animation-delay:{0.45 + i * 0.1:.2f}s">{"".join(row)}</g>')
     y += 8
-    b.append(f'<rect class="faint" x="{pad:.0f}" y="{y - 16:.0f}" width="{inner:.0f}" height="1"/>')
-    y += 8
-    priv = []
     psize = 17 if narrow else 15
     for line in wrap(k.sans, cfg["privacy"], psize, inner):
-        priv.append(t(k.sans, line, psize, pad, y, "ink"))
+        b.append(t(k.sans, line, psize, pad, y, "ink"))
         y += 24
-    b.append(f'<g class="rise" style="animation-delay:.8s">{"".join(priv)}</g>')
     h = y - 24 + pad + 4
     css = (
         f".rule{{transform-box:fill-box;transform-origin:left;animation:draw 1s {EASE} .15s backwards}}"
-        "@keyframes draw{from{transform:scaleX(0)}}"
-        f".rise{{animation:rise .6s {EASE} .3s backwards}}@keyframes rise{{from{{opacity:0;transform:translateY(6px)}}}}"
+        "@keyframes draw{from{transform:scaleX(.15)}}"
+        f".lit{{animation:glow 1.6s {EASE} backwards}}"
+        "@keyframes glow{from{opacity:.55;filter:drop-shadow(0 0 12px #5eead4)}}"
+    )
+    gradient = (
+        f'<linearGradient id="hs" gradientUnits="userSpaceOnUse" x1="{pad:.0f}" x2="{w - pad:.0f}">'
+        '<stop class="a0" offset="0"/><stop class="a1" offset="1"/></linearGradient>'
     )
     label = (
         f"{cfg['name']}, {cfg['role']}. {cfg['tagline']} "
+        + " ".join(f"{f.value} {f.label.lower()}." for f in stats)
+        + " "
         + " ".join(f"{a}: {b_}." for a, b_ in cfg["proof"])
         + f" {cfg['privacy']}"
     )
-    return svg(w, h, label, "".join(b), css)
+    return svg(w, h, label, "".join(b), css, gradient)
 
 
 def month_year(d: dt.date) -> str:
@@ -505,8 +682,9 @@ def activity(k: Kit, data: dict, narrow: bool = False) -> str:
     """One slim strip: did something ship each week, across every repo on the page."""
     c = cadence(data)
     weekly, starts, n = c["weekly"], c["starts"], len(c["weekly"])
-    claude = data["claude"]
-    sub = f"Commits per week across {c['repos']} repos · {claude['prompts']:,} Claude Code prompts since {month_year(dt.date.fromisoformat(claude['first']))}"
+    sub = f"Commits per week across {c['repos']} repos"
+    if (data.get("prs") or {}).get("median_merge_hours") is not None:
+        sub += f" · median PR open to merge: {merge_phrase(data['prs']['median_merge_hours'])}"
     w, pad = (600.0, 32.0) if narrow else (1060.0, 32.0)
     b = []
     if narrow:
@@ -607,25 +785,29 @@ body{{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-se
 """
 
 
+def kit() -> Kit:
+    inter = FONTS / "inter-tight-latin-var.woff2"
+    return Kit(
+        Font("gs", inter, 450),
+        Font("gm", inter, 600),
+        Font("gb", inter, 680),
+        Font("gx", FONTS / "dm-mono-400-latin.woff2"),
+    )
+
+
 def main() -> None:
     cfg = tomllib.loads((ROOT / "map.toml").read_text())
     data = json.loads((ROOT / "data.json").read_text())
     for p in data["projects"]:
         p.update(cfg.get("overrides", {}).get(p["repo"], {}))
     today = dt.datetime.now(dt.UTC).astimezone().date()
-    inter = FONTS / "inter-tight-latin-var.woff2"
-    k = Kit(
-        Font("gs", inter, 450),
-        Font("gm", inter, 600),
-        Font("gb", inter, 680),
-        Font("gx", FONTS / "dm-mono-400-latin.woff2"),
-    )
+    k = kit()
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.svg"):
         old.unlink()
     files = {
-        "header.svg": header(k, cfg),
-        "header-narrow.svg": header(k, cfg, narrow=True),
+        "header.svg": header(k, cfg, data),
+        "header-narrow.svg": header(k, cfg, data, narrow=True),
         "activity.svg": activity(k, data),
         "activity-narrow.svg": activity(k, data, narrow=True),
     }
