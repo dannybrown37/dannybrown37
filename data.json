@@ -28,7 +28,7 @@
       "ci": null,
       "release": null,
       "lighthouse": {
-        "performance": 98,
+        "performance": 89,
         "accessibility": 94,
         "best_practices": 100,
         "runs": 3
@@ -64,7 +64,7 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 100,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -101,7 +101,7 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -117,11 +117,11 @@
       "live": "shader.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 541859,
+        "TypeScript": 555725,
         "GLSL": 110109,
         "CSS": 15169,
         "HTML": 4865,
-        "Just": 2221,
+        "Just": 2327,
         "JavaScript": 480
       },
       "quality": {
@@ -133,7 +133,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 98,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 96,
         "runs": 3
@@ -166,7 +166,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
         "best_practices": 96,
         "runs": 3
@@ -187,7 +187,7 @@
         "Python": 332217
       },
       "quality": {
-        "strict": null,
+        "strict": true,
         "alerts": null,
         "deps": 2
       },
@@ -215,9 +215,9 @@
         "HTML": 485
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "alerts": null,
-        "deps": null
+        "deps": 0
       },
       "ci": true,
       "release": "v0.2.1",
@@ -244,7 +244,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 496314,
+        "Python": 498028,
         "Just": 484
       },
       "quality": {
@@ -269,10 +269,10 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 791716
+        "Python": 792683
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "alerts": null,
         "deps": 0
       },
@@ -294,7 +294,7 @@
       "private": false,
       "languages": {
         "CSS": 70348,
-        "TypeScript": 41573,
+        "TypeScript": 42609,
         "Astro": 25950,
         "HTML": 18339,
         "JavaScript": 8948
@@ -326,7 +326,7 @@
       "live": "dannybrown37.github.io",
       "private": false,
       "languages": {
-        "JavaScript": 343214,
+        "JavaScript": 345367,
         "CSS": 38005,
         "HTML": 1120
       },
@@ -339,9 +339,9 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 97,
+        "performance": 99,
         "accessibility": 96,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -366,7 +366,7 @@
         "Talon": 3334
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "alerts": null,
         "deps": 1
       },
@@ -403,7 +403,7 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
