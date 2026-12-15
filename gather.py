@@ -17,7 +17,7 @@ counting test definitions in the source. Open Dependabot alerts need access CI's
 CI keeps the last count; a repo with alerts switched off has none.
 
     uv run gather.py                    # everything, including Lighthouse (about 10 minutes)
-    uv run gather.py --no-lighthouse    # keep the previous Lighthouse scores
+    uv run gather.py --no-lighthouse    # keep the previous Lighthouse scores; new sites still get measured
 """
 
 import argparse
@@ -44,6 +44,8 @@ LOCAL_PROJECTS = PROJECTS / "dannybrown-dev/src/lib/projects.ts"
 RUNNER_TIMEOUT = 900
 LIGHTHOUSE = "lighthouse@13.8.0"
 LIGHTHOUSE_RUNS = 3
+# Where a repo keeps its code: the root and a web/ app. A private repo can name its own (code_dirs in map.toml).
+PACKAGE_DIRS = ("", "web/")
 
 JS_TEST_FILES = [f":(glob)**/*.{kind}.{ext}" for kind in ("test", "spec") for ext in ("ts", "tsx", "js", "mjs")]
 PY_TEST_FILES = [":(glob)**/test_*.py", ":(glob)**/*_test.py"]
@@ -267,17 +269,17 @@ def playwright_count(clone: Path) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def runner_counts(clone: Path) -> dict | None:
+def runner_counts(clone: Path, dirs: tuple[str, ...] = PACKAGE_DIRS) -> dict | None:
     """Tests as the repo's runners count them, in a local clone with deps installed. None if any runner fails."""
     if not (clone / ".git").exists():
         return None
     unit, e2e, found, lines = 0, None, False, []
-    n = pytest_count(clone)
-    if n is not None:
-        unit, found = unit + n, True
-        if part := pytest_coverage(clone):
-            lines.append(part)
-    for pkg_dir in (clone, clone / "web"):
+    for pkg_dir in (clone / d for d in dirs):
+        n = pytest_count(pkg_dir)
+        if n is not None:
+            unit, found = unit + n, True
+            if part := pytest_coverage(pkg_dir):
+                lines.append(part)
         package = pkg_dir / "package.json"
         if not package.exists():
             continue
@@ -299,9 +301,9 @@ def runner_counts(clone: Path) -> dict | None:
     return {"tests": unit, "e2e": e2e, "coverage": combine_coverage(lines)} if found else None
 
 
-def test_counts(repo: str, previous: dict | None, static: dict) -> dict:
+def test_counts(repo: str, previous: dict | None, static: dict, dirs: tuple[str, ...] = PACKAGE_DIRS) -> dict:
     """Runner counts and coverage from the local clone, else last run's, else the static count."""
-    counted = runner_counts(PROJECTS / repo)
+    counted = runner_counts(PROJECTS / repo, dirs)
     if counted:
         return {**counted, "tests_from": "runner"}
     if previous and previous.get("tests_from") == "runner":
@@ -364,7 +366,6 @@ def downloads(clone: Path, full: str) -> dict | None:
 
 
 Reader = Callable[[str], str | None]
-PACKAGE_DIRS = ("", "web/")
 
 
 def clone_reader(clone: Path) -> Reader:
@@ -400,41 +401,42 @@ def ty_strict(cfg: dict) -> bool:
     return cfg.get("rules", {}).get("all") == "error"
 
 
-def strict_types(read: Reader) -> bool | None:
-    """True if every type checker the repo configures runs strict; None if it configures none."""
+def strict_types(read: Reader, dirs: tuple[str, ...] = PACKAGE_DIRS) -> bool | None:
+    """True if every type checker the repo configures (in any of dirs) runs strict; None if it configures none."""
     found: list[bool] = []
-    for d in PACKAGE_DIRS:
+    for d in dirs:
         if text := read(f"{d}tsconfig.json"):
             cfg = parse_jsonc(text)
             opts = cfg.get("compilerOptions", {})
             preset = re.search(r"strict(est)?(\.json)?$", str(cfg.get("extends", "")))
             found.append(opts.get("strict", bool(preset)) is True)
-    if text := read("pyproject.toml"):
-        tool = tomllib.loads(text).get("tool", {})
-        if "mypy" in tool:
-            found.append(tool["mypy"].get("strict") is True)
-        if "pyright" in tool:
-            found.append(tool["pyright"].get("typeCheckingMode") == "strict")
-        if "ty" in tool:
-            found.append(ty_strict(tool["ty"]))
-    if text := read("ty.toml"):
-        found.append(ty_strict(tomllib.loads(text)))
-    if text := read("mypy.ini"):
-        ini = configparser.ConfigParser()
-        ini.read_string(text)
-        found.append(ini.getboolean("mypy", "strict", fallback=False))
-    if text := read("pyrightconfig.json"):
-        found.append(parse_jsonc(text).get("typeCheckingMode") == "strict")
+        if text := read(f"{d}pyproject.toml"):
+            tool = tomllib.loads(text).get("tool", {})
+            if "mypy" in tool:
+                found.append(tool["mypy"].get("strict") is True)
+            if "pyright" in tool:
+                found.append(tool["pyright"].get("typeCheckingMode") == "strict")
+            if "ty" in tool:
+                found.append(ty_strict(tool["ty"]))
+        if text := read(f"{d}ty.toml"):
+            found.append(ty_strict(tomllib.loads(text)))
+        if text := read(f"{d}mypy.ini"):
+            ini = configparser.ConfigParser()
+            ini.read_string(text)
+            found.append(ini.getboolean("mypy", "strict", fallback=False))
+        if text := read(f"{d}pyrightconfig.json"):
+            found.append(parse_jsonc(text).get("typeCheckingMode") == "strict")
     return all(found) if found else None
 
 
-def runtime_deps(read: Reader) -> int | None:
-    """Runtime dependencies across package.json (root, web/) and pyproject's [project]; dev tools don't count."""
-    counts = [
-        len(json.loads(text).get("dependencies") or {}) for d in PACKAGE_DIRS if (text := read(f"{d}package.json"))
-    ]
-    if (text := read("pyproject.toml")) and "project" in (py := tomllib.loads(text)):
-        counts.append(len(py["project"].get("dependencies") or []))
+def runtime_deps(read: Reader, dirs: tuple[str, ...] = PACKAGE_DIRS) -> int | None:
+    """Runtime dependencies across each dir's package.json and pyproject [project]; dev tools don't count."""
+    counts = []
+    for d in dirs:
+        if text := read(f"{d}package.json"):
+            counts.append(len(json.loads(text).get("dependencies") or {}))
+        if (text := read(f"{d}pyproject.toml")) and "project" in (py := tomllib.loads(text)):
+            counts.append(len(py["project"].get("dependencies") or []))
     return sum(counts) if counts else None
 
 
@@ -447,12 +449,45 @@ def alerts_from(status: int, body: object, previous: int | None) -> int | None:
     return previous
 
 
-def quality(full: str, read: Reader, previous: dict | None) -> dict:
+def count_skills(root: Path) -> int:
+    return len(list(root.glob("skills/*/SKILL.md")))
+
+
+def count_eval_cases(root: Path) -> int:
+    """Eval cases are numbered dirs under each suite (evals/<suite>/01-name); fixtures and scripts aren't cases."""
+    return sum(1 for d in root.glob("evals/*/*") if d.is_dir() and re.match(r"\d+-", d.name))
+
+
+def latest_full_eval(results: Path) -> dict | None:
+    """The newest run of every case: not partial, not narrowed to some suites or cases. Results are local only."""
+    for run_dir in sorted(results.glob("*/"), reverse=True):
+        report = run_dir / "aggregate-result.json"
+        if not report.exists():
+            continue
+        data = json.loads(report.read_text())
+        suite = data.get("suite") or {}
+        if data.get("partial") or suite.get("tagFilters") or suite.get("caseFilter"):
+            continue
+        agg = data["aggregates"]
+        return {"passed": agg["casesPassed"], "total": agg["casesTotal"], "run": run_dir.name[:10]}
+    return None
+
+
+def plugin(clone: Path, repo: str, previous: dict | None) -> dict | None:
+    """Skills and eval cases from the default branch; the eval pass rate needs my local results, so CI keeps it."""
+    if not (clone / ".claude-plugin").is_dir():
+        return None
+    local = PROJECTS / repo / "evals/results"
+    evals = latest_full_eval(local) if local.is_dir() else (previous or {}).get("evals")
+    return {"skills": count_skills(clone), "eval_cases": count_eval_cases(clone), "evals": evals}
+
+
+def quality(full: str, read: Reader, previous: dict | None, dirs: tuple[str, ...] = PACKAGE_DIRS) -> dict:
     status, body = gh(f"repos/{full}/dependabot/alerts?state=open&per_page=100")
     return {
-        "strict": strict_types(read),
+        "strict": strict_types(read, dirs),
         "alerts": alerts_from(status, body, (previous or {}).get("alerts")),
-        "deps": runtime_deps(read),
+        "deps": runtime_deps(read, dirs),
     }
 
 
@@ -508,24 +543,24 @@ def lighthouse(url: str) -> dict | None:
 def private_card(owner: str, repo: str, spec: dict, previous: dict | None) -> dict | None:
     """CI can't see private repos, so without the local clone the last run's numbers are kept."""
     clone = PROJECTS / repo
+    copy = {key: spec.get(key) for key in ("title", "blurb", "url", "live")} | {"demo": spec.get("demo", False)}
     if not (clone / ".git").exists():
-        if previous:
-            print(f"keep {repo}: no local clone")
-        return previous
+        if not previous:
+            return None
+        print(f"keep {repo}: no local clone")
+        return {**previous, **copy}
     ref = git(clone, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").strip() or "HEAD"
     e2e = spec.get("e2e_dir")
     static = {"tests": count_tests(clone, ref, exclude=e2e), "e2e": count_tests(clone, ref, only=e2e) if e2e else None}
+    dirs = tuple(f"{d}/" if d else "" for d in spec.get("code_dirs", ["", "web"]))
     return {
-        **test_counts(repo, previous, static),
+        **test_counts(repo, previous, static, dirs),
         "repo": repo,
-        "title": spec["title"],
-        "blurb": spec["blurb"],
-        "url": spec["url"],
-        "live": spec.get("live"),
+        **copy,
         "private": True,
         "languages": local_languages(clone, ref),
-        "quality": quality(f"{owner}/{repo}", ref_reader(clone, ref), (previous or {}).get("quality")),
-        "ci": None,
+        "quality": quality(f"{owner}/{repo}", ref_reader(clone, ref), (previous or {}).get("quality"), dirs),
+        "ci": ci_passing(f"{owner}/{repo}", ref.removeprefix("origin/")),
         "release": None,
         "downloads": None,
     }
@@ -533,7 +568,11 @@ def private_card(owner: str, repo: str, spec: dict, previous: dict | None) -> di
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--no-lighthouse", action="store_true", help="keep the previous Lighthouse scores")
+    ap.add_argument(
+        "--no-lighthouse",
+        action="store_true",
+        help="keep the previous Lighthouse scores (new sites still get measured)",
+    )
     args = ap.parse_args()
     cfg = tomllib.loads((ROOT / "map.toml").read_text())
     out_path = ROOT / "data.json"
@@ -570,6 +609,7 @@ def main() -> None:
                     "ci": ci_passing(full, branch),
                     "release": latest_tag(full),
                     "downloads": downloads(clone, full),
+                    "plugin": plugin(clone, repo, (before.get(repo) or {}).get("plugin")),
                 }
             )
             print(f"{full}: done")
@@ -577,7 +617,7 @@ def main() -> None:
         old = (before.get(card["repo"]) or {}).get("lighthouse")
         if not card["live"]:
             card["lighthouse"] = None
-        elif args.no_lighthouse:
+        elif args.no_lighthouse and old:
             card["lighthouse"] = old
         else:
             card["lighthouse"] = lighthouse(f"https://{card['live']}")

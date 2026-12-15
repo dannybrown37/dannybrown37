@@ -21,6 +21,7 @@ title = "tarn"
 blurb = "Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data."
 url = "https://tarn.dannybrown.dev"
 live = "tarn.dannybrown.dev"
+demo = true
 e2e_dir = "e2e"
 # Every kind of app it replaces, private ones included: categories only, never their data.
 # Each is a real route/view in tarn (server/routes, web/src/views).
@@ -32,9 +33,26 @@ replaces = [
 # Each backed by merged PRs: #137 (deploy rollback), #80 and #133 (security review), #1-#109 (passes 1-8).
 reliability = ["deploys roll back on failure", "security-reviewed", "8 mobile passes"]
 
+[private.hamilhamilhamil]
+title = "hamilhamilhamil"
+blurb = "TKTS price-history tracker: a Python scraper logs the discount board daily; a Next.js app charts it."
+url = "https://hamilhamilhamil.com"
+live = "hamilhamilhamil.com"
+# Scraper (pytest, mypy) and app (vitest, tsc) live side by side.
+code_dirs = ["scraper", "web"]
+
 # The portfolio's blurbs are written for the portfolio; these read better out of context.
 [overrides.ccgarden]
 blurb = "Turns Claude Code session history into a garden: one bed per repo, grown by the work."
 
 [overrides.dannybrown-dev]
 blurb = "My portfolio and blog, built with Astro."
+
+# Its own Claude Code plugin marketplace (not Anthropic's): this is the command that adds it.
+[overrides.skill-tree]
+install = "/plugin marketplace add dannybrown37/skill-tree"
+
+# Moving to letters.dannybrown.dev (PR pending). Display only: Lighthouse keeps scoring the
+# portfolio's URL until projects.ts points here; drop this once it does.
+[overrides.the-letter-station]
+live = "letters.dannybrown.dev"

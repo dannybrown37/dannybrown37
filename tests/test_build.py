@@ -118,6 +118,40 @@ def test_facts_by_kind_never_include_ci_or_coverage(p: dict, expected: list[str]
     assert [f.label for f in facts(p)] == expected
 
 
+def plug(passed: int, total: int) -> dict:
+    return {"skills": 36, "eval_cases": 90, "evals": {"passed": passed, "total": total, "run": "2026-11-25"}}
+
+
+@pytest.mark.parametrize(
+    ("plugin", "expected"),
+    [
+        (plug(42, 66), [("v0.2.1", "LATEST RELEASE"), ("36", "SKILLS"), ("90", "EVAL CASES"), ("10", "TESTS")]),
+        (
+            plug(60, 66),
+            [
+                ("v0.2.1", "LATEST RELEASE"),
+                ("36", "SKILLS"),
+                ("90", "EVAL CASES"),
+                ("90%", "EVALS PASSING"),
+                ("10", "TESTS"),
+            ],
+        ),
+        (
+            {"skills": 1, "eval_cases": 0, "evals": None},
+            [("v0.2.1", "LATEST RELEASE"), ("1", "SKILL"), ("10", "TESTS")],
+        ),
+    ],
+)
+def test_plugin_facts_show_pass_rate_only_at_90_percent(plugin: dict, expected: list[tuple[str, str]]) -> None:
+    p = project(release="v0.2.1", plugin=plugin)
+    assert [(f.value, f.label) for f in facts(p)] == expected
+
+
+def test_install_command_is_in_the_card_label() -> None:
+    p = project(install="/plugin marketplace add dannybrown37/skill-tree")
+    assert "/plugin marketplace add dannybrown37/skill-tree" in build.card_label(p, facts(p))
+
+
 @pytest.mark.parametrize(
     ("p", "expected"),
     [
@@ -150,10 +184,40 @@ def test_groups_split_live_sites_from_tools_and_skip_the_flagship() -> None:
 
 @pytest.mark.parametrize(
     ("n", "expected"),
-    [(0, []), (1, [True]), (2, [False, False]), (3, [False, False, True]), (6, [False] * 6)],
+    [(0, []), (1, [True]), (2, [False, False]), (3, [True, False, False]), (6, [False] * 6)],
 )
-def test_widths_give_an_odd_group_one_full_width_card(n: int, expected: list[bool]) -> None:
+def test_widths_give_an_odd_group_a_full_width_lead_card(n: int, expected: list[bool]) -> None:
     assert widths(n) == expected
+
+
+@pytest.mark.parametrize(
+    ("p", "expected"),
+    [
+        (project(live="a.dev"), "LIVE"),
+        (project(live="a.dev", private=True), "LIVE"),
+        (project(live="a.dev", private=True, demo=True), "LIVE DEMO"),
+    ],
+)
+def test_live_label_says_demo_only_for_demos(p: dict, expected: str) -> None:
+    assert build.live_label(p) == expected
+
+
+def test_a_private_live_site_is_a_live_site_card() -> None:
+    data = {"projects": [project(repo="h", live="h.com", private=True, lighthouse=lh(99))]}
+    assert [title for title, _ in groups({"flagship": "tarn"}, data)] == ["Live sites"]
+
+
+@pytest.mark.parametrize(
+    ("full", "expected"),
+    [
+        ([False, False], [1, 0]),
+        ([True, False, False], [None, 2, 1]),
+        ([True, False, False, False, False], [None, 2, 1, 4, 3]),
+        ([True], [None]),
+    ],
+)
+def test_row_mates_pair_cards_after_a_full_width_lead(full: list[bool], expected: list[int | None]) -> None:
+    assert build.row_mates(full) == expected
 
 
 def test_as_of_is_an_absolute_date() -> None:

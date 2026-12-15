@@ -1,5 +1,8 @@
+import json
+
 import pytest
 
+import gather
 from gather import (
     alerts_from,
     combine_coverage,
@@ -64,6 +67,22 @@ def test_strict_types_needs_every_checker_strict(files: dict[str, str], expected
     assert strict_types(reader(files)) is expected
 
 
+SPLIT_REPO = {
+    "scraper/pyproject.toml": '[project]\ndependencies = ["requests", "bs4", "psycopg"]\n[tool.mypy]\nstrict = true',
+    "web/tsconfig.json": '{"compilerOptions": {"strict": true}}',
+    "web/package.json": '{"dependencies": {"next": "16", "react": "19"}}',
+}
+
+
+@pytest.mark.parametrize(
+    ("dirs", "strict", "deps"),
+    [(("", "web/"), True, 2), (("scraper/", "web/"), True, 5), (("scraper/",), True, 3)],
+)
+def test_configs_are_read_from_each_code_dir(dirs: tuple[str, ...], strict: bool, deps: int) -> None:
+    read = reader(SPLIT_REPO)
+    assert (strict_types(read, dirs), runtime_deps(read, dirs)) == (strict, deps)
+
+
 @pytest.mark.parametrize(
     ("files", "expected"),
     [
@@ -82,6 +101,83 @@ def test_strict_types_needs_every_checker_strict(files: dict[str, str], expected
 )
 def test_runtime_deps(files: dict[str, str], expected: int | None) -> None:
     assert runtime_deps(reader(files)) == expected
+
+
+def test_private_card_without_clone_keeps_numbers_but_takes_copy_from_config(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(gather, "PROJECTS", tmp_path)
+    previous = {"repo": "tarn", "tests": 5, "title": "old", "live": "old.dev", "private": True}
+    spec = {"title": "tarn", "blurb": "b", "url": "https://t.dev", "live": "t.dev", "demo": True}
+    card = gather.private_card("me", "tarn", spec, previous)
+    assert card == {**previous, "title": "tarn", "blurb": "b", "url": "https://t.dev", "live": "t.dev", "demo": True}
+
+
+def test_private_card_without_clone_or_history_is_skipped(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(gather, "PROJECTS", tmp_path)
+    assert gather.private_card("me", "tarn", {"title": "tarn", "blurb": "b", "url": "u"}, None) is None
+
+
+def make(root, paths: list[str]) -> None:
+    for path in paths:
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if path.endswith("/"):
+            target.mkdir(exist_ok=True)
+        else:
+            target.write_text("x")
+
+
+@pytest.mark.parametrize(
+    ("paths", "skills", "cases"),
+    [
+        ([], 0, 0),
+        (["skills/a/SKILL.md", "skills/b/SKILL.md", "skills/README.md", "skills/c/notes.md"], 2, 0),
+        (
+            ["evals/a/01-x/", "evals/a/02-y/", "evals/a/fixtures/", "evals/b/01-z/", "evals/README.md", "evals/run.py"],
+            0,
+            3,
+        ),
+    ],
+)
+def test_plugin_counts(tmp_path, paths: list[str], skills: int, cases: int) -> None:
+    make(tmp_path, paths)
+    assert (gather.count_skills(tmp_path), gather.count_eval_cases(tmp_path)) == (skills, cases)
+
+
+def result(passed: int, total: int, partial: bool = False, **suite: object) -> str:
+    return json.dumps(
+        {
+            "partial": partial,
+            "suite": {"threshold": 1, **suite},
+            "aggregates": {"casesPassed": passed, "casesTotal": total},
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("runs", "expected"),
+    [
+        ({}, None),
+        ({"2026-11-25T01-33-57Z": result(42, 66)}, {"passed": 42, "total": 66, "run": "2026-11-25"}),
+        (
+            {
+                "2026-11-25T01-33-57Z": result(42, 66),
+                "2026-12-01T00-00-00Z": result(2, 2, tagFilters=["to-spec"]),
+                "2026-12-02T00-00-00Z": result(1, 1, caseFilter="ui-designer/04-*"),
+                "2026-12-03T00-00-00Z": result(60, 66, partial=True),
+            },
+            {"passed": 42, "total": 66, "run": "2026-11-25"},
+        ),
+        (
+            {"2026-10-01T00-00-00Z": result(10, 66), "2026-12-10T00-00-00Z": result(63, 70)},
+            {"passed": 63, "total": 70, "run": "2026-12-10"},
+        ),
+    ],
+)
+def test_latest_full_eval_skips_partial_and_filtered_runs(tmp_path, runs: dict[str, str], expected) -> None:
+    for name, body in runs.items():
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "aggregate-result.json").write_text(body)
+    assert gather.latest_full_eval(tmp_path) == expected
 
 
 DISABLED = {"message": "Dependabot alerts are disabled for this repository."}

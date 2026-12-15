@@ -33,6 +33,41 @@
         "accessibility": 94,
         "best_practices": 100,
         "runs": 3
+      },
+      "demo": true
+    },
+    {
+      "tests": 299,
+      "e2e": null,
+      "coverage": null,
+      "tests_from": "runner",
+      "repo": "hamilhamilhamil",
+      "title": "hamilhamilhamil",
+      "blurb": "TKTS price-history tracker: a Python scraper logs the discount board daily; a Next.js app charts it.",
+      "url": "https://hamilhamilhamil.com",
+      "live": "hamilhamilhamil.com",
+      "demo": false,
+      "private": true,
+      "languages": {
+        "TypeScript": 241522,
+        "Python": 44328,
+        "Shell": 5315,
+        "CSS": 4278,
+        "JavaScript": 559
+      },
+      "quality": {
+        "strict": false,
+        "alerts": null,
+        "deps": 13
+      },
+      "ci": true,
+      "release": null,
+      "downloads": null,
+      "lighthouse": {
+        "performance": 100,
+        "accessibility": 100,
+        "best_practices": 96,
+        "runs": 3
       }
     },
     {
@@ -65,6 +100,7 @@
       "ci": true,
       "release": "v0.3.1",
       "downloads": null,
+      "plugin": null,
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
@@ -99,6 +135,7 @@
       "ci": true,
       "release": null,
       "downloads": null,
+      "plugin": null,
       "lighthouse": {
         "performance": 98,
         "accessibility": 100,
@@ -132,6 +169,7 @@
       "ci": true,
       "release": null,
       "downloads": null,
+      "plugin": null,
       "lighthouse": {
         "performance": 100,
         "accessibility": 100,
@@ -165,6 +203,7 @@
         "package": "git-a-grip",
         "last_month": 821
       },
+      "plugin": null,
       "lighthouse": null
     },
     {
@@ -193,6 +232,15 @@
       "ci": true,
       "release": "v0.2.1",
       "downloads": null,
+      "plugin": {
+        "skills": 36,
+        "eval_cases": 90,
+        "evals": {
+          "passed": 42,
+          "total": 66,
+          "run": "2026-11-25"
+        }
+      },
       "lighthouse": null
     },
     {
@@ -218,6 +266,7 @@
       "ci": true,
       "release": "v0.1.0",
       "downloads": null,
+      "plugin": null,
       "lighthouse": null
     },
     {
@@ -246,6 +295,7 @@
         "package": "ccgarden",
         "last_month": 351
       },
+      "plugin": null,
       "lighthouse": null
     },
     {
@@ -274,6 +324,7 @@
       "ci": true,
       "release": null,
       "downloads": null,
+      "plugin": null,
       "lighthouse": {
         "performance": 100,
         "accessibility": 97,
@@ -305,6 +356,7 @@
       "ci": true,
       "release": null,
       "downloads": null,
+      "plugin": null,
       "lighthouse": {
         "performance": 97,
         "accessibility": 96,
@@ -340,6 +392,7 @@
       "ci": true,
       "release": null,
       "downloads": null,
+      "plugin": null,
       "lighthouse": null
     },
     {
@@ -367,6 +420,7 @@
       "ci": true,
       "release": null,
       "downloads": null,
+      "plugin": null,
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
@@ -404,6 +458,7 @@
         "package": "gtd-tui",
         "last_month": 124
       },
+      "plugin": null,
       "lighthouse": null
     }
   ]

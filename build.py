@@ -214,13 +214,17 @@ def chip(k: Kit, text: str, x: float, y: float, size: float, anchor: str = "star
     )
 
 
+def live_label(p: dict) -> str:
+    return "LIVE DEMO" if p.get("demo") else "LIVE"
+
+
 def status(k: Kit, p: dict, x: float, y: float, size: float, max_w: float, anchor: str = "start") -> str:
     """LIVE host and/or a PRIVATE chip (a private repo with a demo gets both); nothing otherwise."""
     priv = chip(k, "PRIVATE", x, y, size, anchor) if p["private"] else ""
     chip_w = k.mono.width("PRIVATE", size, 1.2) + size * 2.4 if priv else 0
     if not p.get("live"):
         return priv
-    kind = "LIVE DEMO" if p["private"] else "LIVE"
+    kind = live_label(p)
     text = f"{kind} · {p['live'].upper()}"
     if k.mono.width(text, size, 1.2) > max_w - chip_w:
         text = kind
@@ -340,8 +344,26 @@ def facts(p: dict) -> list[Fact]:
         found = [
             dl and Fact(f"{dl['last_month']:,}", f"{dl['registry'].upper()} DOWNLOADS / MO"),
             p.get("release") and Fact(p["release"], "LATEST RELEASE"),
+            *plugin_facts(p.get("plugin")),
             tests,
         ]
+    return [f for f in found if f]
+
+
+EVAL_BAR = 90
+
+
+def plugin_facts(plugin: dict | None) -> list[Fact]:
+    """Skills and eval cases for an agent plugin; the eval pass rate only once the latest full run clears the bar."""
+    if not plugin:
+        return []
+    skills, cases, run = plugin.get("skills") or 0, plugin.get("eval_cases") or 0, plugin.get("evals")
+    rate = int(100 * run["passed"] / run["total"]) if run and run.get("total") else 0
+    found = [
+        skills and Fact(str(skills), "SKILL" if skills == 1 else "SKILLS"),
+        cases and Fact(str(cases), "EVAL CASE" if cases == 1 else "EVAL CASES"),
+        rate >= EVAL_BAR and Fact(f"{rate}%", "EVALS PASSING"),
+    ]
     return [f for f in found if f]
 
 
@@ -423,6 +445,20 @@ def fact_rows(k: Kit, items: list[Fact], x: float, y: float, size: float, step: 
     return "".join(out), y - step
 
 
+def code_chip(k: Kit, text: str, x: float, y: float, size: float, max_w: float) -> tuple[str, float]:
+    """A command in a tinted box, wrapped between words if it won't fit. y is the first line's centre.
+    Returns markup and the height it takes below y."""
+    inset, step = size * 0.8, size * 1.7
+    lines = wrap(k.mono, text, size, max_w - inset * 2, 99, 0.2)
+    box_w = max(k.mono.width(line, size, 0.2) for line in lines) + inset * 2
+    box_h = (len(lines) - 1) * step + size * 2.2
+    out = [
+        f'<rect class="chip" x="{x:.1f}" y="{y - size * 1.1:.1f}" width="{box_w:.1f}" height="{box_h:.1f}" rx="{size * 0.5:.1f}"/>'
+    ]
+    out += [t(k.mono, line, size, x + inset, y + i * step, "ink", 0.2) for i, line in enumerate(lines)]
+    return "".join(out), box_h - size * 1.1
+
+
 def card_label(p: dict, items: list[Fact]) -> str:
     """Screen-reader text: the same facts the card draws."""
     said = [f"{f.label.lower()} {f.value}" for f in items]
@@ -430,7 +466,8 @@ def card_label(p: dict, items: list[Fact]) -> str:
         said.append("CI passing")
     if q := quality_line(p):
         said.append(q.lower())
-    return f"{p['title']}: {p['blurb']} " + ", ".join(said) + "."
+    install = f" Install: {p['install']}." if p.get("install") else ""
+    return f"{p['title']}: {p['blurb']}{install} " + ", ".join(said) + "."
 
 
 def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tuple[str, float]:
@@ -448,6 +485,10 @@ def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tu
         if p.get("live") or p["private"]:
             y += 32
             b.append(status(k, p, pad, y, 12, inner))
+        if p.get("install"):
+            chip, used = code_chip(k, p["install"], pad, y + 38, 11.5, inner)
+            b.append(chip)
+            y += 38 + used
         y += 22
         b.append(lang_bar(split, pad, y, inner, 5))
         b.append(lang_labels(k, split, pad, y + 22, 12, inner))
@@ -463,17 +504,25 @@ def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tu
         title_w = k.bold.width(p["title"], 24, -0.3)
         b.append(t(k.bold, p["title"], 24, pad, pad + 14, "ink", -0.3))
         b.append(status(k, p, w - pad, pad + 14, 11.5, inner - title_w - 24, "end"))
+        # Full width: words on the left, numbers on the right, so neither half sits empty.
+        split_view = w >= 900
+        left = inner / 2 - 24 if split_view else inner
         y = pad + 50
-        for line in wrap(k.sans, p["blurb"], 16, inner, 2):
+        for line in wrap(k.sans, p["blurb"], 16, left, 2):
             b.append(t(k.sans, line, 16, pad, y, "mute"))
             y += 23
+        if p.get("install"):
+            chip, used = code_chip(k, p["install"], pad, y + 2, 12, left)
+            b.append(chip)
+            y += 2 + used + 20
         y += 4
-        b.append(lang_bar(split, pad, y, inner, 6))
-        b.append(lang_labels(k, split, pad, y + 22, 11.5, inner))
-        y += 66
-        b.append(fact_columns(k, items, pad, y, inner, 26, 10))
+        b.append(lang_bar(split, pad, y, left, 6))
+        b.append(lang_labels(k, split, pad, y + 22, 11.5, left))
+        fx, fw = (pad + inner / 2 + 24, inner / 2 - 24) if split_view else (pad, inner)
+        y = pad + 68 if split_view else y + 66
+        b.append(fact_columns(k, items, fx, y, fw, 26, 10))
         y += 62 if any(f.kind == "rings" for f in items) else 52
-        quality, extra = ci_line(k, p, pad, y, 11, inner)
+        quality, extra = ci_line(k, p, fx, y, 11, fw)
         b.append(quality)
         natural = y + extra + pad + 2
     height = max(h or 0, natural)
@@ -665,8 +714,14 @@ def groups(cfg: dict, data: dict) -> list[tuple[str, list[dict]]]:
 
 
 def widths(n: int) -> list[bool]:
-    """Cards sit two abreast; an odd group's last card spans the row so nothing is orphaned. True = full width."""
-    return [n % 2 == 1 and i == n - 1 for i in range(n)]
+    """Cards sit two abreast; an odd group's first card spans the row, so the rest pair evenly. True = full width."""
+    return [n % 2 == 1 and i == 0 for i in range(n)]
+
+
+def row_mates(full: list[bool]) -> list[int | None]:
+    """The index of the card sharing each card's row, or None for a full-width card."""
+    lead = 1 if full and full[0] else 0
+    return [None if f else (i + 1 if (i - lead) % 2 == 0 else i - 1) for i, f in enumerate(full)]
 
 
 def card_files(k: Kit, cfg: dict, data: dict) -> dict[str, str]:
@@ -677,9 +732,8 @@ def card_files(k: Kit, cfg: dict, data: dict) -> dict[str, str]:
         for compact, (half, whole) in ((False, (520.0, 1060.0)), (True, (300.0, 600.0))):
             sizes = [whole if f else half for f in full]
             natural = [card(k, p, w, compact)[1] for p, w in zip(ps, sizes)]
-            for i, (p, w) in enumerate(zip(ps, sizes)):
-                mate = i + 1 if i % 2 == 0 else i - 1
-                row_h = max(natural[i], natural[mate] if not full[i] and mate < len(ps) else 0)
+            for i, (p, w, mate) in enumerate(zip(ps, sizes, row_mates(full))):
+                row_h = max(natural[i], natural[mate] if mate is not None else 0)
                 files[f"card-{p['repo']}{'-compact' if compact else ''}.svg"] = card(k, p, w, compact, row_h)[0]
     return files
 
