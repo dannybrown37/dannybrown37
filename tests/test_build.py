@@ -3,9 +3,7 @@ import re
 import pytest
 
 import build
-from build import Fact, band, facts, header_stats, merge_phrase
-
-WEEKS = 4
+from build import Fact, as_of, band, facts, groups, header_stats, quality_line, widths
 
 
 def project(**kw: object) -> dict:
@@ -13,6 +11,7 @@ def project(**kw: object) -> dict:
         "repo": "r",
         "title": "R",
         "blurb": "b",
+        "url": "https://github.com/x/r",
         "private": False,
         "tests": 10,
         "e2e": None,
@@ -22,15 +21,19 @@ def project(**kw: object) -> dict:
         "ci": True,
         "release": None,
         "coverage": None,
+        "quality": None,
         "languages": {"Python": 1},
-        "shipped": "2026-12-01",
-        "weekly": [0] * WEEKS,
     }
     return {**base, **kw}
 
 
-def lh(perf: int, a11y: int = 100) -> dict:
-    return {"performance": perf, "accessibility": a11y, "runs": 3}
+def lh(perf: int, a11y: int = 100, bp: int | None = 100) -> dict:
+    scores = {"performance": perf, "accessibility": a11y, "runs": 3}
+    return scores if bp is None else {**scores, "best_practices": bp}
+
+
+def q(strict: bool | None = None, alerts: int | None = None, deps: int | None = None) -> dict:
+    return {"strict": strict, "alerts": alerts, "deps": deps}
 
 
 @pytest.mark.parametrize(
@@ -41,50 +44,120 @@ def test_band_uses_lighthouse_thresholds(score: int, expected: str) -> None:
     assert band(score) == expected
 
 
-@pytest.mark.parametrize(
-    ("hours", "expected"),
-    [(0.03, "same day"), (23.9, "same day"), (24, "1 day"), (47.9, "1 day"), (72, "3 days")],
-)
-def test_merge_phrase(hours: float, expected: str) -> None:
-    assert merge_phrase(hours) == expected
-
-
-def test_header_stats_sums_and_counts() -> None:
+def test_header_stats_measure_quality_and_adoption() -> None:
     data = {
         "projects": [
-            project(tests=100, e2e=20, live="a.dev", lighthouse=lh(98)),
-            project(tests=5, live="b.dev", lighthouse=lh(94)),
-            project(tests=1000, downloads={"registry": "PyPI", "package": "x", "last_month": 800}),
+            project(tests=100, e2e=20, live="a.dev", lighthouse=lh(98), quality=q(True, 0, 3), coverage=91.0),
+            project(tests=5, live="b.dev", lighthouse=lh(99, 94), quality=q(False, 0, 1), coverage=84.9),
+            project(tests=6, live="c.dev", lighthouse=lh(99, bp=None), quality=q(True, None, 0)),
+            project(
+                tests=1000,
+                downloads={"registry": "PyPI", "package": "x", "last_month": 800},
+                quality=q(True, 0, 2),
+                coverage=85.0,
+            ),
             project(tests=1, downloads={"registry": "PyPI", "package": "y", "last_month": 503}),
-            project(tests=0, downloads={"registry": "npm", "package": "z", "last_month": 9999}),
-            project(tests=7, live="c.dev", lighthouse=None),
+            project(
+                tests=0,
+                languages={"Shell": 10},
+                downloads={"registry": "npm", "package": "z", "last_month": 9999},
+            ),
         ],
-        "prs": {"public": 228, "private": 146, "median_merge_hours": 0.5},
-        "claude": {"first": "2026-07-26", "prompts": 8572},
     }
     assert header_stats(data) == [
-        Fact("1,133", "TESTS ACROSS ALL REPOS"),
-        Fact("374", f"PRS MERGED IN {WEEKS} WEEKS"),
-        Fact("1/2", "LIVE SITES AT LIGHTHOUSE PERF 95+"),
+        Fact("1,132", "TESTS ACROSS ALL REPOS"),
+        Fact("1/3", "LIVE SITES WITH ALL 3 LIGHTHOUSE SCORES 95+"),
+        Fact("0", "OPEN SECURITY ALERTS ACROSS 3 REPOS"),
+        Fact("3/5", "REPOS WITH STRICT TYPES"),
+        Fact("2", "REPOS AT 85%+ LINE COVERAGE"),
         Fact("1,303", "PYPI DOWNLOADS A MONTH"),
-        Fact("8,572", "CLAUDE CODE PROMPTS SINCE JUL 2026"),
     ]
 
 
+@pytest.mark.parametrize(
+    ("alerts", "shown"),
+    [([None, None], False), ([0, 2], False), ([0, None], True)],
+)
+def test_alerts_stat_only_when_every_known_count_is_zero(alerts: list[int | None], shown: bool) -> None:
+    data = {"projects": [project(quality=q(alerts=a)) for a in alerts]}
+    labels = [f.label for f in header_stats(data)]
+    assert any("SECURITY ALERTS" in label for label in labels) is shown
+
+
 def test_header_stats_skips_what_is_missing() -> None:
-    data = {"projects": [project(tests=3)], "claude": {"first": "2026-07-26", "prompts": 2}}
-    assert [f.label for f in header_stats(data)] == ["TESTS ACROSS ALL REPOS", "CLAUDE CODE PROMPTS SINCE JUL 2026"]
+    data = {"projects": [project(tests=3, languages={"Shell": 1})]}
+    assert [f.label for f in header_stats(data)] == ["TESTS ACROSS ALL REPOS"]
 
 
-def test_facts_lighthouse_is_two_rings() -> None:
-    p = project(live="a.dev", lighthouse=lh(57, 96))
-    assert facts(p)[0] == Fact("57 · 96", "LIGHTHOUSE", kind="rings", scores=((57, "PERF"), (96, "A11Y")))
+def test_facts_lighthouse_is_three_rings() -> None:
+    p = project(live="a.dev", lighthouse=lh(57, 96, 100))
+    assert facts(p)[0] == Fact(
+        "57 · 96 · 100", "LIGHTHOUSE", kind="rings", scores=((57, "PERF"), (96, "A11Y"), (100, "BEST PRACTICES"))
+    )
 
 
-@pytest.mark.parametrize(("ci", "expected"), [(True, True), (False, False), (None, False)])
-def test_facts_ci_is_a_dot_only_when_passing(ci: bool | None, expected: bool) -> None:
-    found = [f for f in facts(project(ci=ci)) if f.kind == "ci"]
-    assert bool(found) is expected
+def test_facts_lighthouse_without_best_practices_is_two_rings() -> None:
+    p = project(live="a.dev", lighthouse=lh(57, 96, None))
+    assert facts(p)[0].scores == ((57, "PERF"), (96, "A11Y"))
+
+
+@pytest.mark.parametrize(
+    ("p", "expected"),
+    [
+        (project(live="a.dev", lighthouse=lh(99)), ["LIGHTHOUSE", "TESTS"]),
+        (project(live="a.dev", lighthouse=lh(99), release="v1.0.0"), ["LIGHTHOUSE", "TESTS"]),
+        (
+            project(downloads={"registry": "PyPI", "package": "x", "last_month": 5}, release="v1.0.0"),
+            ["PYPI DOWNLOADS / MO", "LATEST RELEASE", "TESTS"],
+        ),
+        (project(release="v0.1.0"), ["LATEST RELEASE", "TESTS"]),
+        (project(), ["TESTS"]),
+    ],
+)
+def test_facts_by_kind_never_include_ci_or_coverage(p: dict, expected: list[str]) -> None:
+    assert [f.label for f in facts(p)] == expected
+
+
+@pytest.mark.parametrize(
+    ("p", "expected"),
+    [
+        (project(), ""),
+        (project(quality=q()), ""),
+        (project(quality=q(True, 0, 3)), "STRICT TYPES · 0 ALERTS · 3 DEPS"),
+        (project(quality=q(False, 2, 1)), "1 DEP"),
+        (project(quality=q(True, None, 0)), "STRICT TYPES · 0 DEPS"),
+        (project(quality=q(True, 0, 3), coverage=91.4), "STRICT TYPES · 91% COVERAGE · 0 ALERTS · 3 DEPS"),
+        (project(quality=q(deps=2), coverage=84.9), "2 DEPS"),
+        (project(coverage=99.9), "99% COVERAGE"),
+    ],
+)
+def test_quality_line(p: dict, expected: str) -> None:
+    assert quality_line(p) == expected
+
+
+def test_groups_split_live_sites_from_tools_and_skip_the_flagship() -> None:
+    data = {
+        "projects": [
+            project(repo="tarn", live="t.dev", lighthouse=lh(99)),
+            project(repo="site", live="s.dev", lighthouse=lh(99)),
+            project(repo="cli"),
+            project(repo="nolh", live="n.dev", lighthouse=None),
+        ]
+    }
+    got = [(title, [p["repo"] for p in ps]) for title, ps in groups({"flagship": "tarn"}, data)]
+    assert got == [("Live sites", ["site"]), ("Tools & packages", ["cli", "nolh"])]
+
+
+@pytest.mark.parametrize(
+    ("n", "expected"),
+    [(0, []), (1, [True]), (2, [False, False]), (3, [False, False, True]), (6, [False] * 6)],
+)
+def test_widths_give_an_odd_group_one_full_width_card(n: int, expected: list[bool]) -> None:
+    assert widths(n) == expected
+
+
+def test_as_of_is_an_absolute_date() -> None:
+    assert as_of("2026-12-14") == "As of Mon 2026-12-14"
 
 
 @pytest.fixture(scope="module")
@@ -92,19 +165,8 @@ def kit() -> build.Kit:
     return build.kit()
 
 
-DATA = {
-    "week_start": "2026-11-15",
-    "projects": [project(weekly=[3, 0, 5, 1], tests=4)],
-    "prs": {"public": 3, "private": 0, "median_merge_hours": 2.0},
-    "claude": {"first": "2026-07-26", "prompts": 12},
-}
-CFG = {
-    "name": "N",
-    "role": "Role",
-    "tagline": "Tag line",
-    "privacy": "Private",
-    "proof": [["a", "b"]],
-}
+DATA = {"built": "2026-12-14", "projects": [project(tests=4, quality=q(True, 0, 1))]}
+CFG = {"name": "N", "role": "Role", "tagline": "Tag line", "privacy": "Private", "proof": [["a", "b"]]}
 
 
 def keyframe_starts(svg: str) -> list[str]:
@@ -116,8 +178,7 @@ def keyframe_starts(svg: str) -> list[str]:
     [
         lambda k: build.header(k, CFG, DATA),
         lambda k: build.header(k, CFG, DATA, narrow=True),
-        lambda k: build.activity(k, DATA),
-        lambda k: build.activity(k, DATA, narrow=True),
+        lambda k: build.card(k, project(live="a.dev", lighthouse=lh(99)), 520, False)[0],
     ],
 )
 def test_first_frame_shows_everything(kit: build.Kit, render) -> None:
@@ -129,5 +190,7 @@ def test_first_frame_shows_everything(kit: build.Kit, render) -> None:
         assert all(float(v) > 0 for v in re.findall(r"scale[XY]?\(([\d.]+)\)", start)), start
 
 
-def test_activity_draws_a_bar_per_active_week(kit: build.Kit) -> None:
-    assert build.activity(kit, DATA).count('class="grow"') == 3
+@pytest.mark.parametrize("compact", [False, True])
+def test_card_has_no_relative_dates(kit: build.Kit, compact: bool) -> None:
+    body, _ = build.card(kit, project(quality=q(True, 0, 1)), 300 if compact else 520, compact)
+    assert "SHIPPED" not in body and "AGO" not in body
