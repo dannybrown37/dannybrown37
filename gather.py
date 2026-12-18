@@ -11,7 +11,8 @@ Some numbers need a local clone under PROJECTS_DIR (default ~/projects), and CI 
 - test counts and line coverage come from the repo's own test runners, which need installed deps
   (coverage only where the repo already has the tool: a vitest coverage provider, pytest-cov in its
   venv, or node --test's built-in coverage);
-- private projects listed in map.toml come only from their clone.
+- private projects listed in map.toml come only from their clone, and so does the check that every
+  claim on their card is backed by a real file or merged PR. An unproven claim stops the run.
 Without a clone the last run's values are kept; a test count with no previous value falls back to
 counting test definitions in the source. Open Dependabot alerts need access CI's token lacks, so
 CI keeps the last count; a repo with alerts switched off has none.
@@ -36,6 +37,8 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import urlparse
+
+from claims import unproven
 
 ROOT = Path(__file__).parent
 PROJECTS = Path(os.environ.get("PROJECTS_DIR") or Path.home() / "projects")
@@ -494,6 +497,19 @@ def lighthouse(url: str) -> dict | None:
     }
 
 
+def check_claims(full: str, spec: dict, clone: Path, ref: str) -> None:
+    """Stop the run if the card claims something the repo doesn't back up."""
+    read = ref_reader(clone, ref)
+
+    def merged(number: int) -> bool:
+        status, pull = gh(f"repos/{full}/pulls/{number}")
+        return status == 200 and isinstance(pull, dict) and pull.get("merged") is True
+
+    if problems := unproven(spec, lambda path: read(path) is not None, merged):
+        hint = f"If the proof merged recently, run: git -C {clone} fetch"
+        raise SystemExit("\n".join([f"map.toml claims that {full} at {ref} doesn't back up:", *problems, hint]))
+
+
 def private_card(owner: str, repo: str, spec: dict, previous: dict | None) -> dict | None:
     """CI can't see private repos, so without the local clone the last run's numbers are kept."""
     clone = PROJECTS / repo
@@ -501,9 +517,10 @@ def private_card(owner: str, repo: str, spec: dict, previous: dict | None) -> di
     if not (clone / ".git").exists():
         if not previous:
             return None
-        print(f"keep {repo}: no local clone")
+        print(f"keep {repo}: no local clone, claims not checked")
         return {**previous, **copy}
     ref = git(clone, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").strip() or "HEAD"
+    check_claims(f"{owner}/{repo}", spec, clone, ref)
     e2e = spec.get("e2e_dir")
     static = {"tests": count_tests(clone, ref, exclude=e2e), "e2e": count_tests(clone, ref, only=e2e) if e2e else None}
     dirs = tuple(f"{d}/" if d else "" for d in spec.get("code_dirs", ["", "web"]))

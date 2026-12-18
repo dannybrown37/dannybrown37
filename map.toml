@@ -24,14 +24,37 @@ live = "tarn.dannybrown.dev"
 demo = true
 e2e_dir = "e2e"
 # Every kind of app it replaces, private ones included: categories only, never their data.
-# Each is a real route/view in tarn (server/routes, web/src/views).
+# Each names the tarn files that prove it. gather.py stops if one isn't on tarn's default branch.
 replaces = [
-  "notes", "tasks (GTD)", "habits", "reading list", "calendar", "flashcards", "collections", "contacts",
-  "budgeting", "health", "mail", "trips", "RSS reader", "music", "wallpapers", "memes", "home dashboard",
-  "brag doc", "note publishing", "note graph", "MTG cube manager", "home-screen widget",
+  { name = "notes", proof = ["server/routes/notes.ts", "web/src/views/NoteView.tsx"] },
+  { name = "tasks (GTD)", proof = ["server/routes/gtd.ts", "web/src/views/GtdView.tsx"] },
+  { name = "habits", proof = ["server/routes/habits.ts", "web/src/views/HabitsView.tsx"] },
+  { name = "reading list", proof = ["server/routes/books.ts"] },
+  { name = "calendar", proof = ["server/routes/calendars.ts", "web/src/views/CalendarView.tsx"] },
+  { name = "flashcards", proof = ["server/routes/drill.ts", "web/src/views/DrillView.tsx"] },
+  { name = "collections", proof = ["server/routes/shelves.ts", "web/src/views/ShelfView.tsx"] },
+  { name = "contacts", proof = ["server/routes/people.ts", "web/src/views/PeopleView.tsx"] },
+  { name = "budgeting", proof = ["server/routes/finance.ts", "web/src/views/finance/BudgetTable/BudgetTable.tsx"] },
+  { name = "health", proof = ["server/routes/health.ts", "web/src/views/HealthView.tsx"] },
+  { name = "mail", proof = ["server/routes/gmail.ts", "web/src/views/MailView.tsx"] },
+  { name = "trips", proof = ["server/routes/trips.ts", "web/src/views/TripsView.tsx"] },
+  { name = "RSS reader", proof = ["server/routes/reader.ts"] },
+  { name = "music", proof = ["server/spotify.ts", "web/src/views/SongsView.tsx"] },
+  { name = "wallpapers", proof = ["server/routes/wallpapers.ts", "web/src/views/WallpapersView.tsx"] },
+  { name = "memes", proof = ["server/routes/memes.ts", "web/src/views/MemesView.tsx"] },
+  { name = "home dashboard", proof = ["web/src/views/HomesteadView.tsx"] },
+  { name = "brag doc", proof = ["server/routes/brag.ts", "web/src/views/BragView.tsx"] },
+  { name = "note publishing", proof = ["server/routes/publish.ts"] },
+  { name = "note graph", proof = ["server/queries/graph.ts", "web/src/views/GraphView.tsx"] },
+  { name = "MTG cube manager", proof = ["server/routes/cube.ts", "web/src/views/cube/CubeView.tsx"] },
+  { name = "home-screen widget", proof = ["server/routes/widget.ts", "shared/widget-script.ts"] },
 ]
-# Each backed by merged PRs: #137 (deploy rollback), #80 and #133 (security review), #1-#109 (passes 1-8).
-reliability = ["deploys roll back on failure", "security-reviewed", "8 mobile passes"]
+# Each names the merged PRs that back it, checked the same way.
+reliability = [
+  { name = "deploys roll back on failure", prs = [137] },
+  { name = "security-reviewed", prs = [80, 133] },
+  { name = "8 mobile passes", prs = [1, 10, 24, 34, 52, 67, 97, 109] },
+]
 
 [private.hamilhamilhamil]
 title = "hamilhamilhamil"
