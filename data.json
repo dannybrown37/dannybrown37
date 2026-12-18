@@ -22,7 +22,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 18
       },
       "ci": null,
@@ -56,7 +55,6 @@
       },
       "quality": {
         "strict": false,
-        "alerts": null,
         "deps": 13
       },
       "ci": true,
@@ -92,7 +90,6 @@
       },
       "quality": {
         "strict": false,
-        "alerts": null,
         "deps": 8
       },
       "ci": true,
@@ -126,7 +123,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 2
       },
       "ci": true,
@@ -159,7 +155,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 1
       },
       "ci": true,
@@ -188,7 +183,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 2
       },
       "ci": true,
@@ -216,7 +210,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 0
       },
       "ci": true,
@@ -249,7 +242,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 7
       },
       "ci": true,
@@ -273,7 +265,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 0
       },
       "ci": true,
@@ -301,7 +292,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 1
       },
       "ci": true,
@@ -332,7 +322,6 @@
       },
       "quality": {
         "strict": null,
-        "alerts": null,
         "deps": 0
       },
       "ci": true,
@@ -367,7 +356,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 1
       },
       "ci": true,
@@ -394,7 +382,6 @@
       },
       "quality": {
         "strict": true,
-        "alerts": null,
         "deps": 7
       },
       "ci": true,
@@ -427,7 +414,6 @@
       },
       "quality": {
         "strict": false,
-        "alerts": null,
         "deps": 8
       },
       "ci": true,
