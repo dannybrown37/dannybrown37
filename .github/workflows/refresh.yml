@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # No local clones here, so tarn, runner test counts, coverage and Dependabot alert counts keep last run's values.
+      # No local clones here, so tarn, runner test counts, and coverage keep last run's values.
       - name: Gather
         env:
           GH_TOKEN: ${{ github.token }}

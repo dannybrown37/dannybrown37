@@ -31,8 +31,8 @@ def lh(perf: int, a11y: int = 100, bp: int | None = 100) -> dict:
     return scores if bp is None else {**scores, "best_practices": bp}
 
 
-def q(strict: bool | None = None, alerts: int | None = None, deps: int | None = None) -> dict:
-    return {"strict": strict, "alerts": alerts, "deps": deps}
+def q(strict: bool | None = None, deps: int | None = None) -> dict:
+    return {"strict": strict, "deps": deps}
 
 
 @pytest.mark.parametrize(
@@ -46,10 +46,10 @@ def test_band_uses_lighthouse_thresholds(score: int, expected: str) -> None:
 def test_header_stats_measure_quality() -> None:
     data = {
         "projects": [
-            project(tests=100, e2e=20, live="a.dev", lighthouse=lh(98), quality=q(True, 0, 3), coverage=91.0),
-            project(tests=5, live="b.dev", lighthouse=lh(99, 94), quality=q(False, 0, 1), coverage=84.9),
-            project(tests=6, live="c.dev", lighthouse=lh(99, bp=None), quality=q(True, None, 0)),
-            project(tests=1000, quality=q(True, 0, 2), coverage=85.0),
+            project(tests=100, e2e=20, live="a.dev", lighthouse=lh(98), quality=q(True, 3), coverage=91.0),
+            project(tests=5, live="b.dev", lighthouse=lh(99, 94), quality=q(False, 1), coverage=84.9),
+            project(tests=6, live="c.dev", lighthouse=lh(99, bp=None), quality=q(True, 0)),
+            project(tests=1000, quality=q(True, 2), coverage=85.0),
             project(tests=1),
             project(tests=0, languages={"Shell": 10}),
         ],
@@ -57,20 +57,9 @@ def test_header_stats_measure_quality() -> None:
     assert header_stats(data) == [
         Fact("1,132", "TESTS ACROSS ALL REPOS"),
         Fact("1/3", "LIVE SITES WITH ALL 3 LIGHTHOUSE SCORES 95+"),
-        Fact("0", "OPEN SECURITY ALERTS ACROSS 3 REPOS"),
         Fact("3/5", "REPOS WITH STRICT TYPES"),
         Fact("2", "REPOS AT 85%+ LINE COVERAGE"),
     ]
-
-
-@pytest.mark.parametrize(
-    ("alerts", "shown"),
-    [([None, None], False), ([0, 2], False), ([0, None], True)],
-)
-def test_alerts_stat_only_when_every_known_count_is_zero(alerts: list[int | None], shown: bool) -> None:
-    data = {"projects": [project(quality=q(alerts=a)) for a in alerts]}
-    labels = [f.label for f in header_stats(data)]
-    assert any("SECURITY ALERTS" in label for label in labels) is shown
 
 
 def test_header_stats_skips_what_is_missing() -> None:
@@ -146,10 +135,10 @@ def test_install_command_is_in_the_card_label() -> None:
     [
         (project(), ""),
         (project(quality=q()), ""),
-        (project(quality=q(True, 0, 3)), "STRICT TYPES · 0 ALERTS · 3 DEPS"),
-        (project(quality=q(False, 2, 1)), "1 DEP"),
-        (project(quality=q(True, None, 0)), "STRICT TYPES · 0 DEPS"),
-        (project(quality=q(True, 0, 3), coverage=91.4), "STRICT TYPES · 91% COVERAGE · 0 ALERTS · 3 DEPS"),
+        (project(quality=q(True, 3)), "STRICT TYPES · 3 DEPS"),
+        (project(quality=q(False, 1)), "1 DEP"),
+        (project(quality=q(True, 0)), "STRICT TYPES · 0 DEPS"),
+        (project(quality=q(True, 3), coverage=91.4), "STRICT TYPES · 91% COVERAGE · 3 DEPS"),
         (project(quality=q(deps=2), coverage=84.9), "2 DEPS"),
         (project(coverage=99.9), "99% COVERAGE"),
     ],
@@ -218,7 +207,7 @@ def kit() -> build.Kit:
     return build.kit()
 
 
-DATA = {"built": "2026-12-14", "projects": [project(tests=4, quality=q(True, 0, 1))]}
+DATA = {"built": "2026-12-14", "projects": [project(tests=4, quality=q(True, 1))]}
 CFG = {"name": "N", "role": "Role", "tagline": "Tag line", "privacy": "Private", "proof": [["a", "b"]]}
 
 
@@ -245,5 +234,5 @@ def test_first_frame_shows_everything(kit: build.Kit, render) -> None:
 
 @pytest.mark.parametrize("compact", [False, True])
 def test_card_has_no_relative_dates(kit: build.Kit, compact: bool) -> None:
-    body, _ = build.card(kit, project(quality=q(True, 0, 1)), 300 if compact else 520, compact)
+    body, _ = build.card(kit, project(quality=q(True, 1)), 300 if compact else 520, compact)
     assert "SHIPPED" not in body and "AGO" not in body
