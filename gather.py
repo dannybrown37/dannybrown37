@@ -14,8 +14,7 @@ Some numbers need a local clone under PROJECTS_DIR (default ~/projects), and CI 
 - private projects listed in map.toml come only from their clone, and so does the check that every
   claim on their card is backed by a real file or merged PR. An unproven claim stops the run.
 Without a clone the last run's values are kept; a test count with no previous value falls back to
-counting test definitions in the source. Open Dependabot alerts need access CI's token lacks, so
-CI keeps the last count; a repo with alerts switched off has none.
+counting test definitions in the source.
 
     uv run gather.py                    # everything, including Lighthouse (about 10 minutes)
     uv run gather.py --no-lighthouse    # keep the previous Lighthouse scores; new sites still get measured
@@ -397,15 +396,6 @@ def runtime_deps(read: Reader, dirs: tuple[str, ...] = PACKAGE_DIRS) -> int | No
     return sum(counts) if counts else None
 
 
-def alerts_from(status: int, body: object, previous: int | None) -> int | None:
-    """Open Dependabot alerts. Alerts switched off means no number; no access (CI's token) keeps the last one."""
-    if status == 200 and isinstance(body, list):
-        return len(body)
-    if isinstance(body, dict) and "disabled" in str(body.get("message", "")):
-        return None
-    return previous
-
-
 def count_skills(root: Path) -> int:
     return len(list(root.glob("skills/*/SKILL.md")))
 
@@ -439,11 +429,9 @@ def plugin(clone: Path, repo: str, previous: dict | None) -> dict | None:
     return {"skills": count_skills(clone), "eval_cases": count_eval_cases(clone), "evals": evals}
 
 
-def quality(full: str, read: Reader, previous: dict | None, dirs: tuple[str, ...] = PACKAGE_DIRS) -> dict:
-    status, body = gh(f"repos/{full}/dependabot/alerts?state=open&per_page=100")
+def quality(read: Reader, dirs: tuple[str, ...] = PACKAGE_DIRS) -> dict:
     return {
         "strict": strict_types(read, dirs),
-        "alerts": alerts_from(status, body, (previous or {}).get("alerts")),
         "deps": runtime_deps(read, dirs),
     }
 
@@ -530,7 +518,7 @@ def private_card(owner: str, repo: str, spec: dict, previous: dict | None) -> di
         **copy,
         "private": True,
         "languages": local_languages(clone, ref),
-        "quality": quality(f"{owner}/{repo}", ref_reader(clone, ref), (previous or {}).get("quality"), dirs),
+        "quality": quality(ref_reader(clone, ref), dirs),
         "ci": ci_passing(f"{owner}/{repo}", ref.removeprefix("origin/")),
         "release": None,
     }
@@ -575,7 +563,7 @@ def main() -> None:
                     "live": host if p.get("live") else None,
                     "private": False,
                     "languages": gh(f"repos/{full}/languages")[1],
-                    "quality": quality(full, clone_reader(clone), (before.get(repo) or {}).get("quality")),
+                    "quality": quality(clone_reader(clone)),
                     "ci": ci_passing(full, branch),
                     "release": latest_tag(full),
                     "plugin": plugin(clone, repo, (before.get(repo) or {}).get("plugin")),

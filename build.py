@@ -269,15 +269,12 @@ def header_stats(data: dict) -> list[Fact]:
     scored = [p["lighthouse"] for p in projects if p.get("live") and p.get("lighthouse")]
     keys = ("performance", "accessibility", "best_practices")
     top = sum(all((lh.get(key) or 0) >= 95 for key in keys) for lh in scored)
-    quality = [p.get("quality") or {} for p in projects]
-    alerts = [qy["alerts"] for qy in quality if qy.get("alerts") is not None]
     typed = [p for p in projects if TYPED & set(p.get("languages") or {})]
     strict = sum(bool((p.get("quality") or {}).get("strict")) for p in typed)
     covered = sum((p.get("coverage") or 0) >= COVERAGE_BAR for p in projects)
     found = [
         Fact(f"{tests:,}", "TESTS ACROSS ALL REPOS"),
         scored and Fact(f"{top}/{len(scored)}", "LIVE SITES WITH ALL 3 LIGHTHOUSE SCORES 95+"),
-        alerts and not any(alerts) and Fact("0", f"OPEN SECURITY ALERTS ACROSS {len(alerts)} REPOS"),
         typed and Fact(f"{strict}/{len(typed)}", "REPOS WITH STRICT TYPES"),
         covered and Fact(str(covered), f"REPOS AT {COVERAGE_BAR}%+ LINE COVERAGE"),
     ]
@@ -285,15 +282,13 @@ def header_stats(data: dict) -> list[Fact]:
 
 
 def quality_line(p: dict) -> str:
-    """How the code is kept, as small caps. Coverage only when it clears the bar; alerts only when there are none."""
+    """How the code is kept, as small caps. Coverage only when it clears the bar."""
     qy = p.get("quality") or {}
     parts = []
     if qy.get("strict"):
         parts.append("STRICT TYPES")
     if (p.get("coverage") or 0) >= COVERAGE_BAR:
         parts.append(f"{int(p['coverage'])}% COVERAGE")
-    if qy.get("alerts") == 0:
-        parts.append("0 ALERTS")
     if (deps := qy.get("deps")) is not None:
         parts.append(f"{deps} DEP" if deps == 1 else f"{deps} DEPS")
     return " · ".join(parts)

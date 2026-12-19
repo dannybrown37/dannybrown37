@@ -4,7 +4,6 @@ import pytest
 
 import gather
 from gather import (
-    alerts_from,
     combine_coverage,
     covered_lines,
     node_coverage,
@@ -178,24 +177,6 @@ def test_latest_full_eval_skips_partial_and_filtered_runs(tmp_path, runs: dict[s
         (tmp_path / name).mkdir()
         (tmp_path / name / "aggregate-result.json").write_text(body)
     assert gather.latest_full_eval(tmp_path) == expected
-
-
-DISABLED = {"message": "Dependabot alerts are disabled for this repository."}
-
-
-@pytest.mark.parametrize(
-    ("status", "body", "previous", "expected"),
-    [
-        (200, [], None, 0),
-        (200, [{"number": 1}, {"number": 2}], 0, 2),
-        (403, DISABLED, 0, None),
-        (403, {"message": "Resource not accessible by integration"}, 0, 0),
-        (403, {"message": "Resource not accessible by integration"}, None, None),
-        (404, None, 3, 3),
-    ],
-)
-def test_alerts_from(status: int, body: object, previous: int | None, expected: int | None) -> None:
-    assert alerts_from(status, body, previous) == expected
 
 
 NODE_TAP = """# duration_ms 59.2
