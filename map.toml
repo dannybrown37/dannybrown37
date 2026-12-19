@@ -1,7 +1,7 @@
 name = "Danny Brown"
 role = "Staff-level software engineer"
 tagline = "I build whole systems and own them end to end: the data, the security, the tools, the UI."
-privacy = "Private by default: local-first, threat-modelled, security-reviewed."
+privacy = "Private by default: local-first, threat-modelled, every API route access-tested."
 owner = "dannybrown37"
 
 proof = [
@@ -52,8 +52,8 @@ replaces = [
 # Each names the merged PRs that back it, checked the same way.
 reliability = [
   { name = "deploys roll back on failure", prs = [137] },
-  { name = "security-reviewed", prs = [80, 133] },
-  { name = "8 mobile passes", prs = [1, 10, 24, 34, 52, 67, 97, 109] },
+  { name = "every API route access-tested on each push", prs = [4] },
+  { name = "mobile-optimized: pages tested nightly at 320 and 390 px", prs = [109, 140] },
 ]
 
 [private.hamilhamilhamil]

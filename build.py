@@ -523,12 +523,12 @@ def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tu
     return svg(w, height, card_label(p, items), "".join(b), lang_css({n for n, _ in split}) + SIGNAL), natural
 
 
-def joined_lines(k: Kit, items: list[str], size: float, width: float) -> list[str]:
+def joined_lines(k: Kit, items: list[str], size: float, width: float, track: float = 1) -> list[str]:
     """Items joined with ' · ', broken between items, never inside one."""
     lines: list[str] = []
     for item in items:
         joined = f"{lines[-1]} · {item}" if lines else item
-        if lines and k.mono.width(joined, size, 1) <= width:
+        if lines and k.mono.width(joined, size, track) <= width:
             lines[-1] = joined
         else:
             lines.append(item)
@@ -598,7 +598,9 @@ def flagship(k: Kit, p: dict, spec: dict, compact: bool = False) -> str:
         b.append(fact_columns(k, [*numbers, *gauges], pad, y, inner, 34, 11))
         y += 80
         b.append(f'<rect class="faint" x="{pad:.0f}" y="{y - 20:.0f}" width="{inner:.0f}" height="1"/>')
-        b.append(t(k.mono, " · ".join(reliability), 11.5, pad, y + 4, "mute", 1.2))
+        for i, line in enumerate(joined_lines(k, reliability, 11.5, inner, 1.2)):
+            y += 22 if i else 0
+            b.append(t(k.mono, line, 11.5, pad, y + 4, "mute", 1.2))
         quality, extra = ci_line(k, p, pad, y + 30, 11.5, inner)
         b.append(quality)
         h = y + 30 + extra + pad
