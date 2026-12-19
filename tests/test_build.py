@@ -263,3 +263,12 @@ def test_long_reliability_labels_stay_inside_the_flagship(
     lines = [(s, right) for s, right in drawn if any(n.upper() in s for n in names)]
     assert " · ".join(s for s, _ in lines) == " · ".join(n.upper() for n in names)
     assert max(right for _, right in lines) <= right_edge
+
+
+@pytest.mark.parametrize("height", [273.5, 274, 274.4, 274.5])
+def test_card_border_stays_inside_the_image(height: float) -> None:
+    """Regression: a height ending in .5 rounded the border past the viewBox, clipping its bottom edge."""
+    out = build.svg(300, height, "label", "")
+    view = float(re.search(r'viewBox="0 0 \d+ (\d+)"', out)[1])
+    edge = float(re.search(r'class="edge"[^>]* height="([\d.]+)"', out)[1])
+    assert edge + 1 == view

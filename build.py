@@ -125,15 +125,16 @@ def wrap(font: Font, s: str, size: float, width: float, max_lines: int = 99, tra
 
 
 def svg(w: float, h: float, label: str, body: str, css: str = "", defs: str = "") -> str:
+    w, h = round(w), round(h)
     defs += "".join(GLYPHS.values())
     GLYPHS.clear()
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
         f'role="img" aria-label="{html.escape(label)}"><style>{THEME}{css}</style>'
         '<defs><linearGradient id="acc" x1="0" x2="1"><stop class="a0" offset="0"/><stop class="a1" offset="1"/></linearGradient>'
         f"{defs}</defs>"
-        f'<rect class="bg" width="{w:.0f}" height="{h:.0f}" rx="12"/>'
-        f'<rect class="edge" x=".5" y=".5" width="{w - 1:.0f}" height="{h - 1:.0f}" rx="11.5" fill="none"/>'
+        f'<rect class="bg" width="{w}" height="{h}" rx="12"/>'
+        f'<rect class="edge" x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="11.5" fill="none"/>'
         f"{body}</svg>\n"
     )
 
@@ -506,9 +507,9 @@ def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tu
             b.append(t(k.sans, line, 16, pad, y, "mute"))
             y += 23
         if p.get("install"):
-            chip, used = code_chip(k, p["install"], pad, y + 2, 12, left)
+            chip, used = code_chip(k, p["install"], pad, y + 10, 12, left)
             b.append(chip)
-            y += 2 + used + 20
+            y += 10 + used + 20
         y += 4
         b.append(lang_bar(split, pad, y, left, 6))
         b.append(lang_labels(k, split, pad, y + 22, 11.5, left))
