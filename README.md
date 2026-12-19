@@ -1,6 +1,6 @@
 <picture><source media="(max-width: 600px)" srcset="img/header-narrow.svg"><img src="img/header.svg" alt="Danny Brown: I build whole systems and own them end to end: the data, the security, the tools, the UI." width="100%"></picture>
 
-<p><a href="https://tarn.dannybrown.dev"><picture><source media="(max-width: 600px)" srcset="img/flagship-tarn-compact.svg"><img src="img/flagship-tarn.svg" alt="tarn: Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data. lighthouse 98 · 94 · 100, tests 12,683, CI passing, strict types · 87% coverage · 18 deps." width="100%"></picture></a></p>
+<p><a href="https://tarn.dannybrown.dev"><picture><source media="(max-width: 600px)" srcset="img/flagship-tarn-compact.svg"><img src="img/flagship-tarn.svg" alt="tarn: Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data. lighthouse 89 · 94 · 100, tests 12,683, CI passing, strict types · 87% coverage · 18 deps." width="100%"></picture></a></p>
 
 <h3>Live sites</h3>
 
@@ -9,7 +9,7 @@
 <a href="https://github.com/dannybrown37/music-shader"><picture><source media="(max-width: 600px)" srcset="img/card-music-shader-compact.svg"><img src="img/card-music-shader.svg" alt="music shader: Drop in a song; GLSL scenes react to its drums, melody, and timbre. lighthouse 100 · 100 · 96, tests 657, CI passing, strict types · 2 deps." width="49%"></picture></a>
 <a href="https://github.com/dannybrown37/master-kit"><picture><source media="(max-width: 600px)" srcset="img/card-master-kit-compact.svg"><img src="img/card-master-kit.svg" alt="Master Kit: Learn to master your own songs, keyboard-first, with explainers. lighthouse 100 · 100 · 96, tests 975, CI passing, strict types · 1 dep." width="49%"></picture></a>
 <a href="https://github.com/dannybrown37/idiom"><picture><source media="(max-width: 600px)" srcset="img/card-idiom-compact.svg"><img src="img/card-idiom.svg" alt="idiom: Plain HTML/CSS elements driven by theme tokens, with live themes. lighthouse 100 · 97 · 100, tests 815, CI passing, strict types · 100% coverage · 1 dep." width="49%"></picture></a>
-<a href="https://github.com/dannybrown37/the-letter-station"><picture><source media="(max-width: 600px)" srcset="img/card-the-letter-station-compact.svg"><img src="img/card-the-letter-station.svg" alt="The Letter Station: Phone-first learning game in plain HTML/JS. lighthouse 96 · 96 · 100, tests 872, CI passing, 99% coverage · 0 deps." width="49%"></picture></a>
+<a href="https://github.com/dannybrown37/the-letter-station"><picture><source media="(max-width: 600px)" srcset="img/card-the-letter-station-compact.svg"><img src="img/card-the-letter-station.svg" alt="The Letter Station: Phone-first learning game in plain HTML/JS. lighthouse 100 · 92 · 100, tests 872, CI passing, 99% coverage · 0 deps." width="49%"></picture></a>
 <a href="https://github.com/dannybrown37/dannybrown-dev"><picture><source media="(max-width: 600px)" srcset="img/card-dannybrown-dev-compact.svg"><img src="img/card-dannybrown-dev.svg" alt="dannybrown.dev: My portfolio and blog, built with Astro. lighthouse 100 · 96 · 100, tests 160, CI passing, strict types · 7 deps." width="49%"></picture></a></p>
 
 <h3>Tools &amp; packages</h3>

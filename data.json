@@ -28,7 +28,7 @@
       "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 98,
+        "performance": 89,
         "accessibility": 94,
         "best_practices": 100,
         "runs": 3
@@ -313,7 +313,7 @@
       "title": "The Letter Station",
       "blurb": "Phone-first learning game in plain HTML/JS.",
       "url": "https://github.com/dannybrown37/the-letter-station",
-      "live": "dannybrown37.github.io",
+      "live": "letters.dannybrown.dev",
       "private": false,
       "languages": {
         "JavaScript": 350777,
@@ -328,8 +328,8 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 96,
-        "accessibility": 96,
+        "performance": 100,
+        "accessibility": 92,
         "best_practices": 100,
         "runs": 3
       }
