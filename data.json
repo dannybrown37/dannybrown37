@@ -1,21 +1,22 @@
 {
-  "built": "2026-12-15",
+  "built": "2026-12-19",
   "projects": [
     {
-      "tests": 11890,
-      "e2e": 638,
-      "coverage": 76.3,
+      "tests": 12683,
+      "e2e": 647,
+      "coverage": 87.6,
       "tests_from": "runner",
       "repo": "tarn",
       "title": "tarn",
       "blurb": "Local-first notes app and GTD system that replaces a stack of paid apps. The demo runs on seed data.",
       "url": "https://tarn.dannybrown.dev",
       "live": "tarn.dannybrown.dev",
+      "demo": true,
       "private": true,
       "languages": {
-        "TypeScript": 7136898,
-        "CSS": 345990,
-        "Shell": 47263,
+        "TypeScript": 7584584,
+        "CSS": 351539,
+        "Shell": 47270,
         "HCL": 19937,
         "JavaScript": 10119,
         "HTML": 857
@@ -24,15 +25,14 @@
         "strict": true,
         "deps": 18
       },
-      "ci": null,
+      "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 89,
+        "performance": 96,
         "accessibility": 94,
         "best_practices": 100,
         "runs": 3
-      },
-      "demo": true
+      }
     },
     {
       "tests": 299,
@@ -47,29 +47,29 @@
       "demo": false,
       "private": true,
       "languages": {
-        "TypeScript": 241522,
-        "Python": 44328,
+        "TypeScript": 241529,
+        "Python": 44542,
         "Shell": 5315,
         "CSS": 4278,
         "JavaScript": 559
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "deps": 13
       },
       "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 81,
         "accessibility": 100,
-        "best_practices": 100,
+        "best_practices": 96,
         "runs": 3
       }
     },
     {
-      "tests": 1307,
+      "tests": 1319,
       "e2e": null,
-      "coverage": 96.1,
+      "coverage": 96.2,
       "tests_from": "runner",
       "repo": "deluge-quest",
       "title": "deluge.quest",
@@ -89,7 +89,7 @@
         "Shell": 337
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "deps": 8
       },
       "ci": true,
@@ -98,14 +98,14 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
-        "best_practices": 100,
+        "best_practices": 96,
         "runs": 3
       }
     },
     {
-      "tests": 553,
+      "tests": 657,
       "e2e": null,
-      "coverage": null,
+      "coverage": 53.9,
       "tests_from": "runner",
       "repo": "music-shader",
       "title": "music shader",
@@ -129,7 +129,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 92,
         "accessibility": 100,
         "best_practices": 96,
         "runs": 3
@@ -161,7 +161,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 99,
+        "performance": 96,
         "accessibility": 100,
         "best_practices": 96,
         "runs": 3
@@ -170,7 +170,7 @@
     {
       "tests": 472,
       "e2e": null,
-      "coverage": null,
+      "coverage": 92.4,
       "tests_from": "runner",
       "repo": "git-a-grip",
       "title": "git-a-grip",
@@ -179,7 +179,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 332217
+        "Python": 332536
       },
       "quality": {
         "strict": true,
@@ -191,9 +191,9 @@
       "lighthouse": null
     },
     {
-      "tests": 1047,
+      "tests": 1710,
       "e2e": null,
-      "coverage": null,
+      "coverage": 93.3,
       "tests_from": "runner",
       "repo": "skill-tree",
       "title": "skill-tree",
@@ -202,10 +202,10 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 968469,
+        "Python": 970443,
         "Shell": 232448,
         "TypeScript": 62792,
-        "Just": 5384,
+        "Just": 5623,
         "HTML": 485
       },
       "quality": {
@@ -226,9 +226,9 @@
       "lighthouse": null
     },
     {
-      "tests": 649,
+      "tests": 650,
       "e2e": null,
-      "coverage": 88.4,
+      "coverage": 88.5,
       "tests_from": "runner",
       "repo": "gfunk",
       "title": "gfunk",
@@ -252,7 +252,7 @@
     {
       "tests": 962,
       "e2e": null,
-      "coverage": null,
+      "coverage": 94.9,
       "tests_from": "runner",
       "repo": "ccgarden",
       "title": "ccgarden",
@@ -273,9 +273,9 @@
       "lighthouse": null
     },
     {
-      "tests": 809,
+      "tests": 815,
       "e2e": null,
-      "coverage": null,
+      "coverage": 100.0,
       "tests_from": "runner",
       "repo": "idiom",
       "title": "idiom",
@@ -298,14 +298,14 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 97,
         "best_practices": 100,
         "runs": 3
       }
     },
     {
-      "tests": 826,
+      "tests": 872,
       "e2e": null,
       "coverage": 99.9,
       "tests_from": "runner",
@@ -316,8 +316,8 @@
       "live": "dannybrown37.github.io",
       "private": false,
       "languages": {
-        "JavaScript": 345367,
-        "CSS": 38005,
+        "JavaScript": 350777,
+        "CSS": 38167,
         "HTML": 1120
       },
       "quality": {
@@ -328,16 +328,16 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 99,
+        "performance": 96,
         "accessibility": 96,
-        "best_practices": 100,
+        "best_practices": 96,
         "runs": 3
       }
     },
     {
-      "tests": 1271,
+      "tests": 1305,
       "e2e": null,
-      "coverage": 85.3,
+      "coverage": 85.4,
       "tests_from": "runner",
       "repo": "dotfiles",
       "title": "dotfiles",
@@ -346,7 +346,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 668538,
+        "Python": 669965,
         "Shell": 272127,
         "Lua": 30064,
         "PowerShell": 29120,
@@ -390,14 +390,14 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
-        "best_practices": 100,
+        "best_practices": 96,
         "runs": 3
       }
     },
     {
-      "tests": 1048,
+      "tests": 1230,
       "e2e": null,
-      "coverage": 60.6,
+      "coverage": 75.0,
       "tests_from": "runner",
       "repo": "gtd",
       "title": "gtd",
@@ -406,7 +406,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 733432,
+        "Python": 785079,
         "JavaScript": 61581,
         "CSS": 11297,
         "HTML": 2388,
