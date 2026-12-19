@@ -28,7 +28,7 @@
       "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 96,
+        "performance": 98,
         "accessibility": 94,
         "best_practices": 100,
         "runs": 3
@@ -60,9 +60,9 @@
       "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 81,
+        "performance": 100,
         "accessibility": 100,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -98,7 +98,7 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -129,7 +129,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 92,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 96,
         "runs": 3
@@ -161,7 +161,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 96,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 96,
         "runs": 3
@@ -298,7 +298,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 99,
+        "performance": 100,
         "accessibility": 97,
         "best_practices": 100,
         "runs": 3
@@ -330,7 +330,7 @@
       "lighthouse": {
         "performance": 96,
         "accessibility": 96,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -390,7 +390,7 @@
       "lighthouse": {
         "performance": 100,
         "accessibility": 96,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
