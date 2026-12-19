@@ -66,6 +66,7 @@ code_dirs = ["scraper", "web"]
 
 # The portfolio's blurbs are written for the portfolio; these read better out of context.
 [overrides.ccgarden]
+install = "uv tool install ccgarden"
 blurb = "Turns Claude Code session history into a garden: one bed per repo, grown by the work."
 
 [overrides.dannybrown-dev]
@@ -74,6 +75,18 @@ blurb = "My portfolio and blog, built with Astro."
 # Its own Claude Code plugin marketplace (not Anthropic's): this is the command that adds it.
 [overrides.skill-tree]
 install = "/plugin marketplace add dannybrown37/skill-tree"
+
+[overrides.git-a-grip]
+install = "uv tool install git-a-grip"
+
+[overrides.gfunk]
+install = "uv tool install gfunk"
+
+[overrides.gtd]
+install = "uv tool install gtd-tui"
+
+[overrides.deluge-quest]
+install = "uv tool install deluge-quest"
 
 # projects.ts still has the old github.io URL, whose root is the portfolio. This host is what the card
 # shows and what Lighthouse scores; drop it once projects.ts points here.
