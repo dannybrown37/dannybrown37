@@ -125,15 +125,16 @@ def wrap(font: Font, s: str, size: float, width: float, max_lines: int = 99, tra
 
 
 def svg(w: float, h: float, label: str, body: str, css: str = "", defs: str = "") -> str:
+    w, h = round(w), round(h)
     defs += "".join(GLYPHS.values())
     GLYPHS.clear()
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
         f'role="img" aria-label="{html.escape(label)}"><style>{THEME}{css}</style>'
         '<defs><linearGradient id="acc" x1="0" x2="1"><stop class="a0" offset="0"/><stop class="a1" offset="1"/></linearGradient>'
         f"{defs}</defs>"
-        f'<rect class="bg" width="{w:.0f}" height="{h:.0f}" rx="12"/>'
-        f'<rect class="edge" x=".5" y=".5" width="{w - 1:.0f}" height="{h - 1:.0f}" rx="11.5" fill="none"/>'
+        f'<rect class="bg" width="{w}" height="{h}" rx="12"/>'
+        f'<rect class="edge" x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="11.5" fill="none"/>'
         f"{body}</svg>\n"
     )
 
@@ -506,9 +507,9 @@ def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tu
             b.append(t(k.sans, line, 16, pad, y, "mute"))
             y += 23
         if p.get("install"):
-            chip, used = code_chip(k, p["install"], pad, y + 2, 12, left)
+            chip, used = code_chip(k, p["install"], pad, y + 10, 12, left)
             b.append(chip)
-            y += 2 + used + 20
+            y += 10 + used + 20
         y += 4
         b.append(lang_bar(split, pad, y, left, 6))
         b.append(lang_labels(k, split, pad, y + 22, 11.5, left))
@@ -523,12 +524,12 @@ def card(k: Kit, p: dict, w: float, compact: bool, h: float | None = None) -> tu
     return svg(w, height, card_label(p, items), "".join(b), lang_css({n for n, _ in split}) + SIGNAL), natural
 
 
-def joined_lines(k: Kit, items: list[str], size: float, width: float) -> list[str]:
+def joined_lines(k: Kit, items: list[str], size: float, width: float, track: float = 1) -> list[str]:
     """Items joined with ' · ', broken between items, never inside one."""
     lines: list[str] = []
     for item in items:
         joined = f"{lines[-1]} · {item}" if lines else item
-        if lines and k.mono.width(joined, size, 1) <= width:
+        if lines and k.mono.width(joined, size, track) <= width:
             lines[-1] = joined
         else:
             lines.append(item)
@@ -598,7 +599,9 @@ def flagship(k: Kit, p: dict, spec: dict, compact: bool = False) -> str:
         b.append(fact_columns(k, [*numbers, *gauges], pad, y, inner, 34, 11))
         y += 80
         b.append(f'<rect class="faint" x="{pad:.0f}" y="{y - 20:.0f}" width="{inner:.0f}" height="1"/>')
-        b.append(t(k.mono, " · ".join(reliability), 11.5, pad, y + 4, "mute", 1.2))
+        for i, line in enumerate(joined_lines(k, reliability, 11.5, inner, 1.2)):
+            y += 22 if i else 0
+            b.append(t(k.mono, line, 11.5, pad, y + 4, "mute", 1.2))
         quality, extra = ci_line(k, p, pad, y + 30, 11.5, inner)
         b.append(quality)
         h = y + 30 + extra + pad

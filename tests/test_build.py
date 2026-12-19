@@ -236,3 +236,39 @@ def test_first_frame_shows_everything(kit: build.Kit, render) -> None:
 def test_card_has_no_relative_dates(kit: build.Kit, compact: bool) -> None:
     body, _ = build.card(kit, project(quality=q(True, 1)), 300 if compact else 520, compact)
     assert "SHIPPED" not in body and "AGO" not in body
+
+
+@pytest.mark.parametrize(("compact", "right_edge"), [(False, 1060 - 32), (True, 600 - 32)])
+def test_long_reliability_labels_stay_inside_the_flagship(
+    kit: build.Kit, monkeypatch: pytest.MonkeyPatch, compact: bool, right_edge: int
+) -> None:
+    names = [
+        "deploys roll back on failure",
+        "every API route access-tested on each push",
+        "mobile-optimized: pages tested nightly at 320 and 390 px",
+    ]
+    spec = {"reliability": [{"name": n, "prs": [1]} for n in names], "replaces": []}
+    drawn: list[tuple[str, float]] = []
+    original = build.t
+
+    def record(
+        font: build.Font, s: str, size: float, x: float, y: float, cls: str, track: float = 0, anchor: str = "start"
+    ) -> str:
+        drawn.append((s, x + font.width(s, size, track)))
+        return original(font, s, size, x, y, cls, track, anchor)
+
+    monkeypatch.setattr(build, "t", record)
+    card = project(title="tarn", blurb="Notes.", live="example.com", private=True, e2e=5)
+    build.flagship(kit, card, spec, compact)
+    lines = [(s, right) for s, right in drawn if any(n.upper() in s for n in names)]
+    assert " · ".join(s for s, _ in lines) == " · ".join(n.upper() for n in names)
+    assert max(right for _, right in lines) <= right_edge
+
+
+@pytest.mark.parametrize("height", [273.5, 274, 274.4, 274.5])
+def test_card_border_stays_inside_the_image(height: float) -> None:
+    """Regression: a height ending in .5 rounded the border past the viewBox, clipping its bottom edge."""
+    out = build.svg(300, height, "label", "")
+    view = float(re.search(r'viewBox="0 0 \d+ (\d+)"', out)[1])
+    edge = float(re.search(r'class="edge"[^>]* height="([\d.]+)"', out)[1])
+    assert edge + 1 == view
