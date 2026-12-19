@@ -21,6 +21,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
+from claims import claims
+
 ROOT = Path(__file__).parent
 OUT = ROOT / "img"
 FONTS = ROOT / "fonts"
@@ -535,12 +537,12 @@ def joined_lines(k: Kit, items: list[str], size: float, width: float) -> list[st
 
 def flagship(k: Kit, p: dict, spec: dict, compact: bool = False) -> str:
     """Full width: the project the page leads with, what it replaces, and how it's kept honest."""
-    apps = spec.get("replaces", [])
+    apps = list(claims(spec, "replaces"))
     numbers = [Fact(str(len(apps)), "APP TYPES REPLACED")]
     numbers += [Fact(f"{p['tests']:,}", "UNIT TESTS"), Fact(f"{p['e2e']:,}", "E2E TESTS")]
     gauges = [rings(p["lighthouse"])] if p.get("lighthouse") else []
     replaces = " · ".join(apps)
-    reliability = [r.upper() for r in spec.get("reliability", [])]
+    reliability = [r.upper() for r in claims(spec, "reliability")]
     b = []
     if compact:
         w, pad = 600.0, 32.0
