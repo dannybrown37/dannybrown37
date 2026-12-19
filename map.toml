@@ -52,7 +52,7 @@ blurb = "My portfolio and blog, built with Astro."
 [overrides.skill-tree]
 install = "/plugin marketplace add dannybrown37/skill-tree"
 
-# Moving to letters.dannybrown.dev (PR pending). Display only: Lighthouse keeps scoring the
-# portfolio's URL until projects.ts points here; drop this once it does.
+# projects.ts still has the old github.io URL, whose root is the portfolio. This host is what the card
+# shows and what Lighthouse scores; drop it once projects.ts points here.
 [overrides.the-letter-station]
 live = "letters.dannybrown.dev"
