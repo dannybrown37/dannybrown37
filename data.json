@@ -2,9 +2,9 @@
   "built": "2026-12-19",
   "projects": [
     {
-      "tests": 12683,
-      "e2e": 647,
-      "coverage": 87.6,
+      "tests": 12719,
+      "e2e": 649,
+      "coverage": 87.5,
       "tests_from": "runner",
       "repo": "tarn",
       "title": "tarn",
@@ -14,11 +14,11 @@
       "demo": true,
       "private": true,
       "languages": {
-        "TypeScript": 7584584,
-        "CSS": 351539,
+        "TypeScript": 7608850,
+        "CSS": 352494,
         "Shell": 47270,
         "HCL": 19937,
-        "JavaScript": 10119,
+        "JavaScript": 11068,
         "HTML": 857
       },
       "quality": {
@@ -28,8 +28,8 @@
       "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 89,
-        "accessibility": 94,
+        "performance": 98,
+        "accessibility": 100,
         "best_practices": 100,
         "runs": 3
       }
@@ -67,7 +67,7 @@
       }
     },
     {
-      "tests": 1319,
+      "tests": 1407,
       "e2e": null,
       "coverage": 96.2,
       "tests_from": "runner",
@@ -78,13 +78,13 @@
       "live": "deluge.quest",
       "private": false,
       "languages": {
-        "TypeScript": 529568,
-        "Svelte": 365257,
-        "Python": 335521,
-        "Astro": 68287,
+        "TypeScript": 535597,
+        "Svelte": 367800,
+        "Python": 341580,
+        "Astro": 68640,
         "Just": 15696,
-        "CSS": 5198,
-        "JavaScript": 3708,
+        "CSS": 5695,
+        "JavaScript": 3818,
         "HTML": 3532,
         "Shell": 337
       },
@@ -96,14 +96,14 @@
       "release": "v0.3.1",
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
-        "accessibility": 96,
+        "performance": 98,
+        "accessibility": 100,
         "best_practices": 100,
         "runs": 3
       }
     },
     {
-      "tests": 657,
+      "tests": 658,
       "e2e": null,
       "coverage": 53.9,
       "tests_from": "runner",
@@ -114,7 +114,7 @@
       "live": "shader.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 555725,
+        "TypeScript": 556078,
         "GLSL": 110109,
         "CSS": 15169,
         "HTML": 4865,
@@ -129,14 +129,14 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
     {
-      "tests": 975,
+      "tests": 979,
       "e2e": null,
       "coverage": null,
       "tests_from": "runner",
@@ -147,7 +147,7 @@
       "live": "master.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 621674,
+        "TypeScript": 623072,
         "CSS": 21828,
         "Just": 2248,
         "JavaScript": 480,
@@ -161,9 +161,9 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -273,7 +273,7 @@
       "lighthouse": null
     },
     {
-      "tests": 815,
+      "tests": 924,
       "e2e": null,
       "coverage": 100.0,
       "tests_from": "runner",
@@ -299,13 +299,13 @@
       "plugin": null,
       "lighthouse": {
         "performance": 100,
-        "accessibility": 97,
+        "accessibility": 100,
         "best_practices": 100,
         "runs": 3
       }
     },
     {
-      "tests": 872,
+      "tests": 873,
       "e2e": null,
       "coverage": 99.9,
       "tests_from": "runner",
@@ -329,7 +329,7 @@
       "plugin": null,
       "lighthouse": {
         "performance": 100,
-        "accessibility": 92,
+        "accessibility": 100,
         "best_practices": 100,
         "runs": 3
       }
@@ -337,7 +337,7 @@
     {
       "tests": 1305,
       "e2e": null,
-      "coverage": 85.4,
+      "coverage": 85.3,
       "tests_from": "runner",
       "repo": "dotfiles",
       "title": "dotfiles",
@@ -364,7 +364,7 @@
       "lighthouse": null
     },
     {
-      "tests": 160,
+      "tests": 173,
       "e2e": null,
       "coverage": null,
       "tests_from": "runner",
@@ -389,7 +389,7 @@
       "plugin": null,
       "lighthouse": {
         "performance": 100,
-        "accessibility": 96,
+        "accessibility": 100,
         "best_practices": 100,
         "runs": 3
       }
@@ -416,8 +416,8 @@
         "strict": false,
         "deps": 8
       },
-      "ci": true,
-      "release": "v0.13.5",
+      "ci": false,
+      "release": "v0.13.6",
       "plugin": null,
       "lighthouse": null
     }
