@@ -221,3 +221,20 @@ def test_covered_lines_reads_vitest_and_coverage_py(report: dict, expected: tupl
 )
 def test_combine_coverage_weights_by_lines(parts: list[tuple[float, float]], expected: float | None) -> None:
     assert combine_coverage(parts) == expected
+
+
+@pytest.mark.parametrize(
+    ("project", "override", "expected"),
+    [
+        ({"url": "https://www.deluge.quest/", "live": True}, {}, "deluge.quest"),
+        # Scoring only the host would measure whatever sits at the github.io root, not this project.
+        (
+            {"url": "https://dannybrown37.github.io/the-letter-station/", "live": True},
+            {"live": "letters.dannybrown.dev"},
+            "letters.dannybrown.dev",
+        ),
+        ({"url": "https://github.com/o/r"}, {}, None),
+    ],
+)
+def test_live_host_is_the_site_the_card_names(project: dict, override: dict, expected: str | None) -> None:
+    assert gather.live_host(project, override) == expected

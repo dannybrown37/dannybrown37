@@ -97,6 +97,13 @@ def repo_for(project: dict, owner: str) -> str | None:
     return None
 
 
+def live_host(project: dict, override: dict) -> str | None:
+    """The host a card names and Lighthouse scores; an override in map.toml wins."""
+    if not project.get("live"):
+        return None
+    return override.get("live") or urlparse(project["url"]).netloc.removeprefix("www.")
+
+
 EXT = {
     "ts": "TypeScript",
     "tsx": "TypeScript",
@@ -534,7 +541,6 @@ def main() -> None:
             assert isinstance(meta, dict)
             clone = shallow_clone(full, Path(tmp))
             branch = meta["default_branch"]
-            host = urlparse(p["url"]).netloc.removeprefix("www.")
             repo = full.split("/")[1]
             cards.append(
                 {
@@ -543,7 +549,7 @@ def main() -> None:
                     "title": p["name"],
                     "blurb": p.get("blurb") or p["description"],
                     "url": meta["html_url"],
-                    "live": host if p.get("live") else None,
+                    "live": live_host(p, cfg.get("overrides", {}).get(repo, {})),
                     "private": False,
                     "languages": gh(f"repos/{full}/languages")[1],
                     "quality": quality(clone_reader(clone)),
