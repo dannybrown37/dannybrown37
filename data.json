@@ -105,7 +105,7 @@
     {
       "tests": 658,
       "e2e": null,
-      "coverage": 53.9,
+      "coverage": null,
       "tests_from": "runner",
       "repo": "music-shader",
       "title": "music shader",
@@ -170,7 +170,7 @@
     {
       "tests": 472,
       "e2e": null,
-      "coverage": 92.4,
+      "coverage": null,
       "tests_from": "runner",
       "repo": "git-a-grip",
       "title": "git-a-grip",
@@ -193,7 +193,7 @@
     {
       "tests": 1710,
       "e2e": null,
-      "coverage": 93.3,
+      "coverage": null,
       "tests_from": "runner",
       "repo": "skill-tree",
       "title": "skill-tree",
@@ -252,7 +252,7 @@
     {
       "tests": 962,
       "e2e": null,
-      "coverage": 94.9,
+      "coverage": null,
       "tests_from": "runner",
       "repo": "ccgarden",
       "title": "ccgarden",
@@ -275,7 +275,7 @@
     {
       "tests": 924,
       "e2e": null,
-      "coverage": 100.0,
+      "coverage": null,
       "tests_from": "runner",
       "repo": "idiom",
       "title": "idiom",
@@ -284,8 +284,8 @@
       "live": "idiom.dannybrown.dev",
       "private": false,
       "languages": {
-        "CSS": 70348,
-        "TypeScript": 42609,
+        "CSS": 70467,
+        "TypeScript": 45629,
         "Astro": 25950,
         "HTML": 18339,
         "JavaScript": 8948
@@ -316,9 +316,9 @@
       "live": "letters.dannybrown.dev",
       "private": false,
       "languages": {
-        "JavaScript": 350777,
-        "CSS": 38167,
-        "HTML": 1120
+        "JavaScript": 351172,
+        "CSS": 38276,
+        "HTML": 1102
       },
       "quality": {
         "strict": null,
@@ -335,9 +335,9 @@
       }
     },
     {
-      "tests": 1305,
+      "tests": 1271,
       "e2e": null,
-      "coverage": 85.3,
+      "coverage": 85.4,
       "tests_from": "runner",
       "repo": "dotfiles",
       "title": "dotfiles",
@@ -358,13 +358,13 @@
         "strict": true,
         "deps": 1
       },
-      "ci": true,
+      "ci": false,
       "release": null,
       "plugin": null,
       "lighthouse": null
     },
     {
-      "tests": 173,
+      "tests": 160,
       "e2e": null,
       "coverage": null,
       "tests_from": "runner",
@@ -375,8 +375,8 @@
       "live": "dannybrown.dev",
       "private": false,
       "languages": {
-        "Astro": 80603,
-        "TypeScript": 51260,
+        "Astro": 80597,
+        "TypeScript": 51928,
         "CSS": 15398,
         "JavaScript": 6199
       },
@@ -406,18 +406,18 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 785079,
+        "Python": 790731,
         "JavaScript": 61581,
         "CSS": 11297,
-        "HTML": 2388,
-        "Shell": 1132
+        "Shell": 2427,
+        "HTML": 2388
       },
       "quality": {
-        "strict": false,
+        "strict": true,
         "deps": 8
       },
-      "ci": false,
-      "release": "v0.13.6",
+      "ci": true,
+      "release": "v0.13.7",
       "plugin": null,
       "lighthouse": null
     }
