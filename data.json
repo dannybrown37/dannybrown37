@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-19",
+  "built": "2026-12-21",
   "projects": [
     {
       "tests": 12719,
@@ -28,7 +28,7 @@
       "ci": true,
       "release": null,
       "lighthouse": {
-        "performance": 98,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 100,
         "runs": 3
@@ -78,11 +78,11 @@
       "live": "deluge.quest",
       "private": false,
       "languages": {
-        "TypeScript": 535597,
+        "TypeScript": 556921,
         "Svelte": 367800,
         "Python": 341580,
         "Astro": 68640,
-        "Just": 15696,
+        "Just": 16159,
         "CSS": 5695,
         "JavaScript": 3818,
         "HTML": 3532,
@@ -114,11 +114,11 @@
       "live": "shader.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 556078,
+        "TypeScript": 663343,
         "GLSL": 110109,
         "CSS": 15169,
         "HTML": 4865,
-        "Just": 2327,
+        "Just": 2501,
         "JavaScript": 480
       },
       "quality": {
@@ -129,9 +129,9 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 99,
+        "performance": 100,
         "accessibility": 100,
-        "best_practices": 100,
+        "best_practices": 96,
         "runs": 3
       }
     },
@@ -147,10 +147,10 @@
       "live": "master.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 623072,
+        "TypeScript": 731297,
         "CSS": 21828,
-        "Just": 2248,
-        "JavaScript": 480,
+        "Just": 2513,
+        "JavaScript": 492,
         "HTML": 420
       },
       "quality": {
@@ -186,7 +186,7 @@
         "deps": 2
       },
       "ci": true,
-      "release": "v0.17.1",
+      "release": "v0.17.2",
       "plugin": null,
       "lighthouse": null
     },
@@ -203,9 +203,9 @@
       "private": false,
       "languages": {
         "Python": 970443,
-        "Shell": 232448,
-        "TypeScript": 62792,
-        "Just": 5623,
+        "Shell": 235907,
+        "TypeScript": 65651,
+        "Just": 5637,
         "HTML": 485
       },
       "quality": {
@@ -215,8 +215,8 @@
       "ci": true,
       "release": "v0.2.1",
       "plugin": {
-        "skills": 36,
-        "eval_cases": 90,
+        "skills": 37,
+        "eval_cases": 94,
         "evals": {
           "passed": 42,
           "total": 66,
@@ -238,7 +238,7 @@
       "private": false,
       "languages": {
         "Python": 498028,
-        "Just": 484
+        "Just": 496
       },
       "quality": {
         "strict": true,
@@ -285,7 +285,7 @@
       "private": false,
       "languages": {
         "CSS": 70467,
-        "TypeScript": 45629,
+        "TypeScript": 67408,
         "Astro": 25950,
         "HTML": 18339,
         "JavaScript": 8948
@@ -316,8 +316,9 @@
       "live": "letters.dannybrown.dev",
       "private": false,
       "languages": {
-        "JavaScript": 351172,
+        "JavaScript": 361662,
         "CSS": 38276,
+        "TypeScript": 11191,
         "HTML": 1102
       },
       "quality": {
@@ -346,19 +347,19 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 669965,
+        "Python": 698713,
         "Shell": 272127,
         "Lua": 30064,
         "PowerShell": 29120,
         "AutoHotkey": 28425,
-        "Just": 3776,
+        "Just": 3768,
         "Talon": 3334
       },
       "quality": {
         "strict": true,
         "deps": 1
       },
-      "ci": false,
+      "ci": true,
       "release": null,
       "plugin": null,
       "lighthouse": null
@@ -375,8 +376,8 @@
       "live": "dannybrown.dev",
       "private": false,
       "languages": {
-        "Astro": 80597,
-        "TypeScript": 51928,
+        "TypeScript": 99340,
+        "Astro": 85707,
         "CSS": 15398,
         "JavaScript": 6199
       },
@@ -406,7 +407,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 790731,
+        "Python": 871206,
         "JavaScript": 61581,
         "CSS": 11297,
         "Shell": 2427,
