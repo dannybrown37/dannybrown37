@@ -1,14 +1,17 @@
 import json
+import subprocess
 
 import pytest
 
 import gather
 from gather import (
+    ci_passing,
     combine_coverage,
     covered_lines,
     node_coverage,
     parse_jsonc,
     runtime_deps,
+    source_lines,
     strict_types,
 )
 
@@ -179,22 +182,60 @@ def test_latest_full_eval_skips_partial_and_filtered_runs(tmp_path, runs: dict[s
     assert gather.latest_full_eval(tmp_path) == expected
 
 
-NODE_TAP = """# duration_ms 59.2
-# start of coverage report
-# ----------------------------------------------------------
-# file      | line % | branch % | funcs % | uncovered lines
-# lib.js    |  91.50 |    66.67 |  100.00 | 3-4
-# all files |  92.25 |    66.67 |  100.00 |
-# end of coverage report
-"""
+LCOV = "SF:js/logic.js\nLF:90\nLH:81\nend_of_record\nSF:js/data.js\nLF:10\nLH:10\nend_of_record\n"
 
 
 @pytest.mark.parametrize(
-    ("tap", "expected"),
-    [(NODE_TAP, (92.25, 100.0)), ("# tests 3\n# pass 3\n", None), ("", None)],
+    ("lcov", "sources", "expected"),
+    [
+        (LCOV, {"js/logic.js": 90, "js/data.js": 10}, (91, 100)),
+        # app.js is imported by no test: node leaves it out, but its lines are still untested.
+        (LCOV, {"js/logic.js": 90, "js/data.js": 10, "js/app.js": 100}, (91, 200)),
+        ("", {"js/app.js": 100}, None),
+    ],
 )
-def test_node_coverage(tap: str, expected: tuple[float, float] | None) -> None:
-    assert node_coverage(tap) == expected
+def test_node_coverage_counts_files_no_test_loads(
+    lcov: str, sources: dict[str, int], expected: tuple[float, float] | None
+) -> None:
+    assert node_coverage(lcov, sources) == expected
+
+
+def test_source_lines_skips_tests_docs_and_other_files(tmp_path) -> None:
+    files = {"js/a.js": "1\n2\n", "s/b.ts": "1\n", "js/a.test.js": "1\n", "types/x.d.ts": "1\n", "docs/c.js": "1\n"}
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    assert source_lines(tmp_path) == {"js/a.js": 2, "s/b.ts": 1}
+
+
+@pytest.mark.parametrize(
+    ("runs", "expected"),
+    [
+        ([(1, "push", "success")], True),
+        ([(1, "push", "failure")], False),
+        ([(1, "schedule", "failure"), (1, "push", "success")], False),
+        ([(1, "push", "success"), (1, "schedule", "failure")], True),
+        ([(2, "schedule", "failure"), (1, "push", "success")], True),
+        ([(1, "workflow_dispatch", "failure"), (1, "push", "success")], True),
+        ([(2, "schedule", "success")], False),
+        ([], False),
+    ],
+)
+def test_ci_passing_counts_scheduled_runs_of_the_same_workflow(
+    monkeypatch, runs: list[tuple[int, str, str]], expected: bool
+) -> None:
+    newest_first = [{"workflow_id": w, "event": e, "conclusion": c} for w, e, c in runs]
+
+    def fake_gh(path: str) -> tuple[int, dict]:
+        if "event=push" in path:
+            return 200, {"workflow_runs": [r for r in newest_first if r["event"] == "push"]}
+        workflow = int(path.split("/workflows/")[1].split("/")[0])
+        return 200, {"workflow_runs": [r for r in newest_first if r["workflow_id"] == workflow]}
+
+    monkeypatch.setattr(gather, "gh", fake_gh)
+    assert ci_passing("o/r", "main") is expected
 
 
 @pytest.mark.parametrize(
