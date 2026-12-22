@@ -1,5 +1,7 @@
 import json
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +12,7 @@ from gather import (
     covered_lines,
     node_coverage,
     parse_jsonc,
+    pytest_coverage,
     runtime_deps,
     source_lines,
     strict_types,
@@ -232,9 +235,20 @@ def test_ci_passing_counts_scheduled_runs_of_the_same_workflow(
         if "event=push" in path:
             return 200, {"workflow_runs": [r for r in newest_first if r["event"] == "push"]}
         workflow = int(path.split("/workflows/")[1].split("/")[0])
+        if not path.split("?")[0].endswith("/runs"):
+            return 200, {"state": "active"}
         return 200, {"workflow_runs": [r for r in newest_first if r["workflow_id"] == workflow]}
 
     monkeypatch.setattr(gather, "gh", fake_gh)
+    assert ci_passing("o/r", "main") is expected
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"), [("active", True), ("disabled_manually", False), ("disabled_inactivity", False)]
+)
+def test_ci_passing_needs_the_workflow_switched_on(monkeypatch: pytest.MonkeyPatch, state: str, expected: bool) -> None:
+    runs = {"workflow_runs": [{"workflow_id": 1, "event": "push", "conclusion": "success"}]}
+    monkeypatch.setattr(gather, "gh", lambda path: (200, runs if "/runs?" in path else {"state": state}))
     assert ci_passing("o/r", "main") is expected
 
 
@@ -279,3 +293,22 @@ def test_combine_coverage_weights_by_lines(parts: list[tuple[float, float]], exp
 )
 def test_live_host_is_the_site_the_card_names(project: dict, override: dict, expected: str | None) -> None:
     assert gather.live_host(project, override) == expected
+
+
+def test_pytest_coverage_counts_scripts_no_test_imports(tmp_path: Path) -> None:
+    files = {
+        "pkg/__init__.py": "",
+        "pkg/used.py": "A = 1\nB = 2\n",
+        "tools/deep/unused.py": "C = 3\nD = 4\n",
+        "tests/test_used.py": "import pkg.used\n\n\ndef test_a():\n    assert pkg.used.A == 1\n",
+        ".venv/bin/python": f'#!/bin/sh\nexec "{sys.executable}" "$@"\n',
+    }
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+    (tmp_path / ".venv/bin/python").chmod(0o755)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "pkg", "tools", "tests"], cwd=tmp_path, check=True)
+    (tmp_path / "build/lib").mkdir(parents=True)
+    (tmp_path / "build/lib/stale.py").write_text("E = 5\nF = 6\n")
+    assert pytest_coverage(tmp_path) == (2, 4)

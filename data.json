@@ -1,10 +1,10 @@
 {
-  "built": "2026-12-21",
+  "built": "2026-12-22",
   "projects": [
     {
-      "tests": 12719,
-      "e2e": 649,
-      "coverage": 87.5,
+      "tests": 13572,
+      "e2e": 746,
+      "coverage": 88.2,
       "tests_from": "runner",
       "repo": "tarn",
       "title": "tarn",
@@ -14,18 +14,18 @@
       "demo": true,
       "private": true,
       "languages": {
-        "TypeScript": 7608850,
-        "CSS": 352494,
-        "Shell": 47270,
+        "TypeScript": 8215324,
+        "CSS": 387468,
+        "Shell": 46306,
         "HCL": 19937,
         "JavaScript": 11068,
         "HTML": 857
       },
       "quality": {
         "strict": true,
-        "deps": 18
+        "deps": 19
       },
-      "ci": true,
+      "ci": false,
       "release": null,
       "lighthouse": {
         "performance": 100,
@@ -35,9 +35,9 @@
       }
     },
     {
-      "tests": 299,
+      "tests": 471,
       "e2e": null,
-      "coverage": null,
+      "coverage": 93.1,
       "tests_from": "runner",
       "repo": "hamilhamilhamil",
       "title": "hamilhamilhamil",
@@ -47,17 +47,17 @@
       "demo": false,
       "private": true,
       "languages": {
-        "TypeScript": 241529,
-        "Python": 44542,
+        "TypeScript": 328833,
+        "Python": 47324,
         "Shell": 5315,
         "CSS": 4278,
-        "JavaScript": 559
+        "JavaScript": 578
       },
       "quality": {
         "strict": true,
         "deps": 13
       },
-      "ci": true,
+      "ci": false,
       "release": null,
       "lighthouse": {
         "performance": 100,
@@ -67,7 +67,7 @@
       }
     },
     {
-      "tests": 1407,
+      "tests": 1459,
       "e2e": null,
       "coverage": 96.2,
       "tests_from": "runner",
@@ -103,9 +103,9 @@
       }
     },
     {
-      "tests": 658,
+      "tests": 854,
       "e2e": null,
-      "coverage": null,
+      "coverage": 98.7,
       "tests_from": "runner",
       "repo": "music-shader",
       "title": "music shader",
@@ -114,11 +114,11 @@
       "live": "shader.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 663343,
+        "TypeScript": 668850,
         "GLSL": 110109,
-        "CSS": 15169,
-        "HTML": 4865,
-        "Just": 2501,
+        "CSS": 15519,
+        "HTML": 4961,
+        "Just": 2490,
         "JavaScript": 480
       },
       "quality": {
@@ -136,9 +136,9 @@
       }
     },
     {
-      "tests": 979,
+      "tests": 1254,
       "e2e": null,
-      "coverage": null,
+      "coverage": 97.8,
       "tests_from": "runner",
       "repo": "master-kit",
       "title": "Master Kit",
@@ -147,11 +147,11 @@
       "live": "master.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 731297,
+        "TypeScript": 736064,
         "CSS": 21828,
-        "Just": 2513,
-        "JavaScript": 492,
-        "HTML": 420
+        "Just": 2496,
+        "HTML": 888,
+        "JavaScript": 492
       },
       "quality": {
         "strict": true,
@@ -168,9 +168,9 @@
       }
     },
     {
-      "tests": 472,
+      "tests": 529,
       "e2e": null,
-      "coverage": null,
+      "coverage": 98.7,
       "tests_from": "runner",
       "repo": "git-a-grip",
       "title": "git-a-grip",
@@ -179,7 +179,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 332536
+        "Python": 353978
       },
       "quality": {
         "strict": true,
@@ -193,7 +193,7 @@
     {
       "tests": 1710,
       "e2e": null,
-      "coverage": null,
+      "coverage": 90.7,
       "tests_from": "runner",
       "repo": "skill-tree",
       "title": "skill-tree",
@@ -204,7 +204,7 @@
       "languages": {
         "Python": 970443,
         "Shell": 235907,
-        "TypeScript": 65651,
+        "TypeScript": 86689,
         "Just": 5637,
         "HTML": 485
       },
@@ -228,7 +228,7 @@
     {
       "tests": 650,
       "e2e": null,
-      "coverage": 88.5,
+      "coverage": 88.4,
       "tests_from": "runner",
       "repo": "gfunk",
       "title": "gfunk",
@@ -252,7 +252,7 @@
     {
       "tests": 962,
       "e2e": null,
-      "coverage": null,
+      "coverage": 94.9,
       "tests_from": "runner",
       "repo": "ccgarden",
       "title": "ccgarden",
@@ -273,9 +273,9 @@
       "lighthouse": null
     },
     {
-      "tests": 924,
+      "tests": 967,
       "e2e": null,
-      "coverage": null,
+      "coverage": 100.0,
       "tests_from": "runner",
       "repo": "idiom",
       "title": "idiom",
@@ -305,9 +305,9 @@
       }
     },
     {
-      "tests": 919,
+      "tests": 923,
       "e2e": null,
-      "coverage": 31.0,
+      "coverage": 31.7,
       "tests_from": "runner",
       "repo": "the-letter-station",
       "title": "The Letter Station",
@@ -316,13 +316,13 @@
       "live": "letters.dannybrown.dev",
       "private": false,
       "languages": {
-        "JavaScript": 361662,
+        "JavaScript": 387115,
         "CSS": 38276,
         "TypeScript": 11191,
         "HTML": 1102
       },
       "quality": {
-        "strict": null,
+        "strict": true,
         "deps": 0
       },
       "ci": true,
@@ -336,9 +336,9 @@
       }
     },
     {
-      "tests": 1271,
+      "tests": 1442,
       "e2e": null,
-      "coverage": 85.4,
+      "coverage": 86.2,
       "tests_from": "runner",
       "repo": "dotfiles",
       "title": "dotfiles",
@@ -347,8 +347,8 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 698713,
-        "Shell": 272127,
+        "Python": 700945,
+        "Shell": 272673,
         "Lua": 30064,
         "PowerShell": 29120,
         "AutoHotkey": 28425,
@@ -365,9 +365,9 @@
       "lighthouse": null
     },
     {
-      "tests": 160,
+      "tests": 286,
       "e2e": null,
-      "coverage": null,
+      "coverage": 99.6,
       "tests_from": "runner",
       "repo": "dannybrown-dev",
       "title": "dannybrown.dev",
@@ -376,7 +376,7 @@
       "live": "dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 99340,
+        "TypeScript": 99587,
         "Astro": 85707,
         "CSS": 15398,
         "JavaScript": 6199
@@ -396,9 +396,9 @@
       }
     },
     {
-      "tests": 1230,
+      "tests": 1417,
       "e2e": null,
-      "coverage": 75.0,
+      "coverage": 91.6,
       "tests_from": "runner",
       "repo": "gtd",
       "title": "gtd",
