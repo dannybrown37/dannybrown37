@@ -182,9 +182,12 @@ def pytest_count(clone: Path) -> int | None:
 
 Lines = tuple[float, float]
 # Coverage.py measures everything under the repo unless told otherwise; tests covering themselves don't count.
+# Without include_namespace_packages it skips untested files in folders with no __init__.py, which inflates the number.
 COVERAGERC = """[run]
 source = .
 omit = tests/*, */tests/*, test_*.py, */test_*.py, *_test.py, conftest.py, */conftest.py, .venv/*
+[report]
+include_namespace_packages = true
 """
 
 
@@ -234,7 +237,12 @@ def pytest_coverage(clone: Path) -> Lines | None:
     cov = [f"--cov-config={tmp / 'coveragerc'}", "--cov", f"--cov-report=json:{tmp / 'cov.json'}"]
     run([str(venv), "-m", "pytest", "-q", "-p", "no:cacheprovider", *cov], clone)
     out = tmp / "cov.json"
-    return covered_lines(json.loads(out.read_text())) if out.exists() else None
+    if not out.exists():
+        return None
+    # A local clone can hold stale build output and other ignored copies of the code.
+    tracked = set(git(clone, "ls-files", "*.py").splitlines())
+    files = [f["summary"] for path, f in json.loads(out.read_text())["files"].items() if path in tracked]
+    return covered_lines({"totals": {key: sum(f[key] for f in files) for key in ("covered_lines", "num_statements")}})
 
 
 def vitest_count(pkg_dir: Path) -> tuple[int | None, Lines | None]:
@@ -329,7 +337,8 @@ def shallow_clone(full: str, into: Path) -> Path:
 
 def ci_passing(full: str, branch: str) -> bool:
     """The workflow that last ran on a push to the default branch is green, counting its scheduled runs too.
-    Other scheduled workflows (data checks, say) and Dependabot's own jobs don't count."""
+    Other scheduled workflows (data checks, say) and Dependabot's own jobs don't count.
+    A workflow that is switched off proves nothing about the code there now, however its last run went."""
 
     def finished(path: str) -> list[dict]:
         _, runs = gh(f"repos/{full}/actions/{path}branch={branch}&status=completed&per_page=20")
@@ -338,7 +347,11 @@ def ci_passing(full: str, branch: str) -> bool:
     pushed = finished("runs?event=push&")
     if not pushed:
         return False
-    same = finished(f"workflows/{pushed[0]['workflow_id']}/runs?")
+    workflow = pushed[0]["workflow_id"]
+    _, meta = gh(f"repos/{full}/actions/workflows/{workflow}")
+    if not isinstance(meta, dict) or meta.get("state") != "active":
+        return False
+    same = finished(f"workflows/{workflow}/runs?")
     latest = next((run for run in same if run["event"] in ("push", "schedule")), pushed[0])
     return latest["conclusion"] == "success"
 
