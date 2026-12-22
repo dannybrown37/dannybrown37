@@ -2,8 +2,8 @@
   "built": "2026-12-22",
   "projects": [
     {
-      "tests": 13572,
-      "e2e": 746,
+      "tests": 13628,
+      "e2e": 750,
       "coverage": 88.2,
       "tests_from": "runner",
       "repo": "tarn",
@@ -14,9 +14,9 @@
       "demo": true,
       "private": true,
       "languages": {
-        "TypeScript": 8215324,
-        "CSS": 387468,
-        "Shell": 46306,
+        "TypeScript": 8252106,
+        "CSS": 388194,
+        "Shell": 46312,
         "HCL": 19937,
         "JavaScript": 11068,
         "HTML": 857
@@ -78,13 +78,13 @@
       "live": "deluge.quest",
       "private": false,
       "languages": {
-        "TypeScript": 556921,
-        "Svelte": 367800,
+        "TypeScript": 561652,
+        "Svelte": 367617,
         "Python": 341580,
-        "Astro": 68640,
-        "Just": 16159,
+        "Astro": 69428,
+        "Just": 16148,
         "CSS": 5695,
-        "JavaScript": 3818,
+        "JavaScript": 3820,
         "HTML": 3532,
         "Shell": 337
       },
@@ -96,7 +96,7 @@
       "release": "v0.3.1",
       "plugin": null,
       "lighthouse": {
-        "performance": 98,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 100,
         "runs": 3
@@ -105,7 +105,7 @@
     {
       "tests": 854,
       "e2e": null,
-      "coverage": 98.7,
+      "coverage": 98.6,
       "tests_from": "runner",
       "repo": "music-shader",
       "title": "music shader",
@@ -129,9 +129,9 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
-        "best_practices": 96,
+        "best_practices": 100,
         "runs": 3
       }
     },
@@ -161,7 +161,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 99,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 100,
         "runs": 3
@@ -226,9 +226,9 @@
       "lighthouse": null
     },
     {
-      "tests": 650,
+      "tests": 747,
       "e2e": null,
-      "coverage": 88.4,
+      "coverage": 96.7,
       "tests_from": "runner",
       "repo": "gfunk",
       "title": "gfunk",
@@ -305,9 +305,9 @@
       }
     },
     {
-      "tests": 923,
+      "tests": 1154,
       "e2e": null,
-      "coverage": 31.7,
+      "coverage": 99.9,
       "tests_from": "runner",
       "repo": "the-letter-station",
       "title": "The Letter Station",
@@ -347,12 +347,12 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 700945,
-        "Shell": 272673,
+        "Python": 730127,
+        "Shell": 272791,
         "Lua": 30064,
         "PowerShell": 29120,
         "AutoHotkey": 28425,
-        "Just": 3768,
+        "Just": 3991,
         "Talon": 3334
       },
       "quality": {
@@ -396,9 +396,9 @@
       }
     },
     {
-      "tests": 1417,
+      "tests": 1515,
       "e2e": null,
-      "coverage": 91.6,
+      "coverage": 96.4,
       "tests_from": "runner",
       "repo": "gtd",
       "title": "gtd",

@@ -92,3 +92,7 @@ install = "uv tool install deluge-quest"
 # shows and what Lighthouse scores; drop it once projects.ts points here.
 [overrides.the-letter-station]
 live = "letters.dannybrown.dev"
+
+# projects.ts still has it in lower case; drop this once it's fixed there.
+[overrides.music-shader]
+title = "Music Shader"
