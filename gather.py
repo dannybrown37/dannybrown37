@@ -200,10 +200,22 @@ def covered_lines(report: dict) -> Lines | None:
     return (covered, total) if total else None
 
 
-def node_coverage(tap: str) -> Lines | None:
-    """node --test only prints a percentage, so it is weighted as 100 lines."""
-    m = re.search(r"^# all files\s*\|\s*([\d.]+)", tap, re.MULTILINE)
-    return (float(m.group(1)), 100.0) if m else None
+def node_coverage(lcov: str, sources: dict[str, int]) -> Lines | None:
+    """node --test leaves out files no test loads, so their lines are added here as uncovered."""
+    seen = set(re.findall(r"^SF:(.+)$", lcov, re.MULTILINE))
+    if not seen:
+        return None
+    covered = sum(int(n) for n in re.findall(r"^LH:(\d+)$", lcov, re.MULTILINE))
+    total = sum(int(n) for n in re.findall(r"^LF:(\d+)$", lcov, re.MULTILINE))
+    return covered, total + sum(lines for path, lines in sources.items() if path not in seen)
+
+
+def source_lines(clone: Path) -> dict[str, int]:
+    """Line count of every tracked JS/TS source file: no tests, type declarations or vendored folders."""
+    tracked = git(clone, "ls-files", "*.js", "*.mjs", "*.ts").splitlines()
+    skip = re.compile(r"\.(test|spec)\.|\.d\.ts$")
+    kept = [path for path in tracked if not skip.search(path) and not SKIP.search(path)]
+    return {path: len((clone / path).read_text().splitlines()) for path in kept}
 
 
 def combine_coverage(parts: list[Lines]) -> float | None:
@@ -245,12 +257,18 @@ def vitest_count(pkg_dir: Path) -> tuple[int | None, Lines | None]:
 
 
 def node_test_count(clone: Path, script: str) -> tuple[int | None, Lines | None]:
-    """node --test, the built-in runner: its TAP summary has the total, and its coverage report needs no deps."""
-    flags = "--test-reporter=tap --experimental-test-coverage --test-coverage-exclude='**/*.test.*'"
+    """node --test, the built-in runner: its TAP summary has the total, and its lcov report needs no deps."""
+    lcov = Path(tempfile.mkdtemp()) / "lcov.info"
+    flags = (
+        "--test-reporter=tap --test-reporter-destination=stdout "
+        f"--test-reporter=lcov --test-reporter-destination={lcov} "
+        "--experimental-test-coverage --test-coverage-exclude='**/*.test.*'"
+    )
     r = run(["sh", "-c", script.replace("node --test", f"node --test {flags}", 1)], clone)
     out = r.stdout if r else ""
     m = re.search(r"^# tests (\d+)", out, re.MULTILINE)
-    return (int(m.group(1)) if m else None), node_coverage(out)
+    lines = node_coverage(lcov.read_text(), source_lines(clone)) if lcov.exists() else None
+    return (int(m.group(1)) if m else None), lines
 
 
 def playwright_count(clone: Path) -> int | None:
@@ -310,10 +328,19 @@ def shallow_clone(full: str, into: Path) -> Path:
 
 
 def ci_passing(full: str, branch: str) -> bool:
-    """The latest finished push run on the default branch is green. Dependabot's own jobs don't count."""
-    _, runs = gh(f"repos/{full}/actions/runs?branch={branch}&event=push&status=completed&per_page=1")
-    latest = runs.get("workflow_runs") or [] if isinstance(runs, dict) else []
-    return bool(latest) and latest[0]["conclusion"] == "success"
+    """The workflow that last ran on a push to the default branch is green, counting its scheduled runs too.
+    Other scheduled workflows (data checks, say) and Dependabot's own jobs don't count."""
+
+    def finished(path: str) -> list[dict]:
+        _, runs = gh(f"repos/{full}/actions/{path}branch={branch}&status=completed&per_page=20")
+        return (runs.get("workflow_runs") or []) if isinstance(runs, dict) else []
+
+    pushed = finished("runs?event=push&")
+    if not pushed:
+        return False
+    same = finished(f"workflows/{pushed[0]['workflow_id']}/runs?")
+    latest = next((run for run in same if run["event"] in ("push", "schedule")), pushed[0])
+    return latest["conclusion"] == "success"
 
 
 def latest_tag(full: str) -> str | None:
