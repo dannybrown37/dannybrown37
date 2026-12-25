@@ -1,10 +1,10 @@
 {
-  "built": "2026-12-22",
+  "built": "2026-12-25",
   "projects": [
     {
-      "tests": 13628,
-      "e2e": 750,
-      "coverage": 88.2,
+      "tests": 15407,
+      "e2e": 1000,
+      "coverage": 97.6,
       "tests_from": "runner",
       "repo": "tarn",
       "title": "tarn",
@@ -14,12 +14,12 @@
       "demo": true,
       "private": true,
       "languages": {
-        "TypeScript": 8252106,
-        "CSS": 388194,
-        "Shell": 46312,
+        "TypeScript": 9475030,
+        "CSS": 435293,
+        "Shell": 46429,
         "HCL": 19937,
-        "JavaScript": 11068,
-        "HTML": 857
+        "JavaScript": 12454,
+        "HTML": 994
       },
       "quality": {
         "strict": true,
@@ -82,7 +82,7 @@
         "Svelte": 367617,
         "Python": 341580,
         "Astro": 69428,
-        "Just": 16148,
+        "Just": 16162,
         "CSS": 5695,
         "JavaScript": 3820,
         "HTML": 3532,
@@ -105,16 +105,16 @@
     {
       "tests": 854,
       "e2e": null,
-      "coverage": 98.6,
+      "coverage": 98.7,
       "tests_from": "runner",
       "repo": "music-shader",
-      "title": "music shader",
+      "title": "Music Shader",
       "blurb": "Drop in a song; GLSL scenes react to its drums, melody, and timbre.",
       "url": "https://github.com/dannybrown37/music-shader",
       "live": "shader.dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 668850,
+        "TypeScript": 669008,
         "GLSL": 110109,
         "CSS": 15519,
         "HTML": 4961,
@@ -129,7 +129,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 99,
+        "performance": 100,
         "accessibility": 100,
         "best_practices": 100,
         "runs": 3
@@ -161,7 +161,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 98,
         "accessibility": 100,
         "best_practices": 100,
         "runs": 3
@@ -191,7 +191,7 @@
       "lighthouse": null
     },
     {
-      "tests": 1710,
+      "tests": 1716,
       "e2e": null,
       "coverage": 90.7,
       "tests_from": "runner",
@@ -202,10 +202,10 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 970443,
-        "Shell": 235907,
-        "TypeScript": 86689,
-        "Just": 5637,
+        "Python": 972905,
+        "Shell": 269313,
+        "TypeScript": 106198,
+        "Just": 5639,
         "HTML": 485
       },
       "quality": {
@@ -215,8 +215,8 @@
       "ci": true,
       "release": "v0.2.1",
       "plugin": {
-        "skills": 37,
-        "eval_cases": 94,
+        "skills": 42,
+        "eval_cases": 115,
         "evals": {
           "passed": 42,
           "total": 66,
@@ -237,7 +237,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 498028,
+        "Python": 543519,
         "Just": 496
       },
       "quality": {
@@ -273,7 +273,7 @@
       "lighthouse": null
     },
     {
-      "tests": 967,
+      "tests": 978,
       "e2e": null,
       "coverage": 100.0,
       "tests_from": "runner",
@@ -284,9 +284,9 @@
       "live": "idiom.dannybrown.dev",
       "private": false,
       "languages": {
-        "CSS": 70467,
-        "TypeScript": 67408,
-        "Astro": 25950,
+        "CSS": 71502,
+        "TypeScript": 68986,
+        "Astro": 26273,
         "HTML": 18339,
         "JavaScript": 8948
       },
@@ -298,7 +298,7 @@
       "release": null,
       "plugin": null,
       "lighthouse": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
         "best_practices": 100,
         "runs": 3
@@ -316,9 +316,9 @@
       "live": "letters.dannybrown.dev",
       "private": false,
       "languages": {
-        "JavaScript": 387115,
+        "JavaScript": 500145,
         "CSS": 38276,
-        "TypeScript": 11191,
+        "TypeScript": 16828,
         "HTML": 1102
       },
       "quality": {
@@ -336,9 +336,9 @@
       }
     },
     {
-      "tests": 1442,
+      "tests": 1596,
       "e2e": null,
-      "coverage": 86.2,
+      "coverage": 94.6,
       "tests_from": "runner",
       "repo": "dotfiles",
       "title": "dotfiles",
@@ -347,7 +347,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 730127,
+        "Python": 806225,
         "Shell": 272791,
         "Lua": 30064,
         "PowerShell": 29120,
@@ -376,7 +376,7 @@
       "live": "dannybrown.dev",
       "private": false,
       "languages": {
-        "TypeScript": 99587,
+        "TypeScript": 99714,
         "Astro": 85707,
         "CSS": 15398,
         "JavaScript": 6199
@@ -407,7 +407,7 @@
       "live": null,
       "private": false,
       "languages": {
-        "Python": 871206,
+        "Python": 903132,
         "JavaScript": 61581,
         "CSS": 11297,
         "Shell": 2427,
